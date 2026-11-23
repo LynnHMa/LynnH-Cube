@@ -1,0 +1,6 @@
+/me/blog/* /me/blog/index.html 200
+/me/experiments/* /me/experiments/index.html 200
+/me/* /me/index.html 200
+/nurlme/* /nurlme/index.html 200
+/cunmin18/* /cunmin18/index.html 200
+/* /index.html 200

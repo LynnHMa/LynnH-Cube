@@ -1,0 +1,271 @@
+/* 4 Distinct Artistic Wordmarks (Pure Flat Solid Colors, Zero Gradients/Blur) */
+.wm {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  user-select: none;
+  line-height: 1.05;
+}
+
+.wm-nav {
+  font-size: 21px;
+}
+
+.wm-hero {
+  font-size: clamp(38px, 6vw, 68px);
+}
+
+/* 1. LynnHMa: Macaron Movable-Type Split Lettering */
+.wm-lynnhma {
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.wm-lynnhma .wm-char {
+  display: inline-block;
+  transition: transform 180ms var(--ease-spring), color 120ms ease;
+}
+
+.wm-lynnhma:hover .wm-char,
+.wm-lynnhma .wm-char:hover {
+  transform: translateY(-4px);
+}
+
+.wm-lynnhma .wm-char:nth-child(odd):hover {
+  color: var(--blue-ink);
+}
+
+.wm-lynnhma .wm-char:nth-child(even):hover {
+  color: var(--red-ink);
+}
+
+.wm-lynnhma .wm-tail {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--blue-ink);
+  padding-bottom: 2px;
+  border-bottom: 3px solid var(--blue);
+}
+
+.wm-lynnhma.wm-nav .wm-tail {
+  border-bottom-width: 2px;
+  padding-bottom: 1px;
+}
+
+.wm-lynnhma .wm-dot {
+  display: inline-block;
+  width: 0.16em;
+  height: 0.16em;
+  margin-left: 0.06em;
+  background: var(--red);
+  vertical-align: baseline;
+}
+
+/* 2. LynnH: Architectural Geometric Stencil Display Stamp */
+.wm-lynnh {
+  font-family: "Arial Black", "Segoe UI Black", "Impact", sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  gap: 0.1em;
+}
+
+.wm-lynnh .wm-lh-slash {
+  display: inline-block;
+  width: 0.2em;
+  height: 0.84em;
+  background: var(--blue);
+  transform: skewX(-18deg);
+  flex-shrink: 0;
+  transition: transform 240ms var(--ease-spring), background-color 180ms ease;
+}
+
+.wm-lynnh .wm-lh-body {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.04em;
+}
+
+.wm-lynnh .wm-lh-lynn {
+  display: inline-block;
+  letter-spacing: -0.045em;
+  transition: letter-spacing 240ms var(--ease-spring);
+}
+
+.wm-lynnh .wm-lh-h {
+  display: inline-block;
+  padding: 0 0.14em;
+  margin-left: 0.03em;
+  background: var(--ink);
+  color: #ffffff;
+  clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+  transition: background-color 200ms ease, transform 240ms var(--ease-spring);
+}
+
+.wm-lynnh .wm-lh-tag {
+  font-family: var(--font-mono);
+  font-size: 0.28em;
+  font-weight: 800;
+  color: var(--blue);
+  align-self: flex-start;
+  margin-top: 0.18em;
+  letter-spacing: 0.08em;
+  border-bottom: 2px solid var(--blue);
+  line-height: 1.1;
+}
+
+.wm-lynnh.wm-nav .wm-lh-tag {
+  display: none;
+}
+
+.wm-lynnh .wm-shrinking-ma {
+  display: inline-block;
+  overflow: hidden;
+  color: var(--blue);
+  transform-origin: left center;
+}
+
+.wm-lynnh:hover .wm-lh-slash {
+  transform: skewX(-18deg) translateX(-3px);
+}
+
+.wm-lynnh:hover .wm-lh-lynn {
+  letter-spacing: 0.01em;
+}
+
+.wm-lynnh:hover .wm-lh-h {
+  background: var(--blue);
+  transform: translateY(-2px);
+}
+
+/* 3. NurlMe: Angular Chamfered Deep-Blue Vector Wordmark with Scan-Slit */
+.wm-nurlme {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.wm-nm-word {
+  display: inline-flex;
+  align-items: center;
+}
+
+.wm-nm-svg {
+  display: block;
+  width: auto;
+}
+
+.wm-nm-svg.is-nav {
+  height: 24px;
+}
+
+.wm-nm-svg.is-hero {
+  height: clamp(40px, 6.2vw, 72px);
+}
+
+.wm-nm-shadow {
+  fill: #1d4ed8;
+}
+
+.wm-nm-main {
+  fill: var(--ink);
+}
+
+.wm-nm-accent {
+  fill: #2563eb;
+}
+
+[data-realm='nurlme'] .wm-nm-main,
+[data-me-persona='nurlme'] .wm-nm-main,
+[data-page='experiments'] .wm-nm-main {
+  fill: #f0f6ff;
+}
+
+[data-realm='nurlme'] .wm-nm-accent,
+[data-me-persona='nurlme'] .wm-nm-accent,
+[data-page='experiments'] .wm-nm-accent {
+  fill: #38bdf8;
+}
+
+.wm-nm-top,
+.wm-nm-bot {
+  transition: transform 220ms var(--ease-spring);
+}
+
+.wm-nurlme:hover .wm-nm-top {
+  transform: translateX(-3px);
+}
+
+.wm-nurlme:hover .wm-nm-bot {
+  transform: translateX(3px);
+}
+
+/* 4. CunMin18: Authentic Chunky 3D Voxel Minecraft SVG Wordmark */
+.wm-cunmin18 {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.wm-mc-word {
+  display: inline-flex;
+  align-items: center;
+}
+
+.wm-mc-svg {
+  display: block;
+  width: auto;
+  transition: transform 200ms var(--ease-spring);
+}
+
+.wm-mc-svg.is-nav {
+  height: 26px;
+}
+
+.wm-mc-svg.is-hero {
+  height: clamp(44px, 6.8vw, 76px);
+}
+
+.wm-cunmin18:hover .wm-mc-svg {
+  transform: translateY(-3px) scale(1.02);
+}
+
+.wm-mc-particle {
+  position: absolute;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  background: #4ade59;
+  border: 2px solid #141714;
+  pointer-events: none;
+}
+
+/* Localized Clip-Path RGB Split Clones for Wordmark Glitch (Zero Whole-Page Filter Cost) */
+.wm-rgb-clone {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.wm-rgb-clone.is-top {
+  clip-path: inset(0 0 54% 0);
+  filter: drop-shadow(-3px 0 0 #38bdf8);
+}
+
+.wm-rgb-clone.is-bot {
+  clip-path: inset(52% 0 0 0);
+  filter: drop-shadow(3px 0 0 #2563eb);
+}
+
+.wm-rgb-clone.is-heavy.is-top {
+  clip-path: inset(0 0 46% 0);
+  filter: drop-shadow(-4px 0 0 #4ade59);
+}
+
+.wm-rgb-clone.is-heavy.is-bot {
+  clip-path: inset(48% 0 0 0);
+  filter: drop-shadow(4px 0 0 #5000ff);
+}

@@ -1,0 +1,41 @@
+:root {
+  /* Macaron Desk + Cool Snow-White Notebook Paper + Flat Sky Blue & Strawberry Red */
+  --desk: #e9f2fb;
+  --sheet: #fcfdfe;
+  --sheet-stack: #d6e7f7;
+  --sheet-border: #c8dcf0;
+  --paper-alt: #f4f8fd;
+  --paper-code: #ffffff;
+  --line: #dbe7f3;
+  --line-ruled: #e3eef9;
+  --margin-red: #f6c5cc;
+
+  --ink: #1e2733;
+  --ink-sub: #546476;
+  --ink-muted: #8394a6;
+
+  --blue: #6fb6f5;
+  --blue-wash: #e5f2fd;
+  --blue-ink: #1c5385;
+
+  --red: #f18793;
+  --red-wash: #fdebee;
+  --red-ink: #a23342;
+
+  --nurlme-ink: #1d4ed8;
+  --nurlme-wash: #dbeafe;
+
+  --mc-green: #38a349;
+  --mc-green-wash: #e7f6ea;
+  --mc-green-ink: #1f5c28;
+
+  --rule-step: 32px;
+  --radius: 6px;
+
+  --ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --ease-smooth: cubic-bezier(0.22, 0.75, 0.22, 1);
+  --motion-fast: 160ms;
+
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", ui-monospace, monospace;
+}

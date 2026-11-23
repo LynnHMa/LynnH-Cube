@@ -1,0 +1,22 @@
+{
+  "name": "lynnh-cube",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build && node -e \"const fs=require('fs');for(const d of ['dist/me/blog','dist/me/experiments','dist/nurlme','dist/cunmin18'])fs.mkdirSync(d,{recursive:true});for(const f of ['dist/404.html','dist/me/index.html','dist/me/blog/index.html','dist/me/experiments/index.html','dist/nurlme/index.html','dist/cunmin18/index.html'])fs.copyFileSync('dist/index.html',f)\"",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "dompurify": "^3.2.4",
+    "highlight.js": "^11.11.1",
+    "marked": "^15.0.7"
+  },
+  "devDependencies": {
+    "@types/dompurify": "^3.2.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0"
+  }
+}

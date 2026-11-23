@@ -1,0 +1,384 @@
+import { getAllPosts } from '../content/loader';
+import { PERSONA_PROFILES, SOCIAL_LINKS } from '../data/site';
+import {
+  animateFootnoteSwap,
+  animateHeightTransition,
+  isMotionAllowed,
+  SILKY_EASE,
+} from '../motion/engine';
+import {
+  advanceIdentityEgg,
+  getCurrentIdentity,
+  getIdentityClicks,
+  getUnlockedIdentities,
+  isIdentityUnlocked,
+  subscribeIdentity,
+  type IdentityId,
+  type IdentityState,
+} from '../motion/identity';
+import { renderClickCounter } from '../motion/counter';
+import { renderWordmark } from '../motion/wordmarks';
+
+function escapeHtml(s: string): string {
+  return s
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+const ICONS = {
+  blog: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><rect x="2.5" y="1.8" width="11" height="12.4"/><path d="M5.5 5.5h5M5.5 8.5h5M5.5 11.5h3"/></svg>`,
+  lab: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M6 2h4M6.8 2v4.2L3.2 13.4a.6.6 0 0 0 .55.85h8.5a.6.6 0 0 0 .55-.85L9.2 6.2V2"/><path d="M5.3 10.2h5.4"/></svg>`,
+  portal: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M9.5 2.5h4v4M13.2 2.8L7.2 8.8"/><path d="M12.5 9.5v4h-10v-10h4"/></svg>`,
+  github: `<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.2a6.8 6.8 0 0 0-2.15 13.25c.34.06.46-.15.46-.33v-1.26c-1.88.41-2.28-.8-2.28-.8-.31-.78-.75-.99-.75-.99-.62-.42.05-.41.05-.41.68.05 1.04.7 1.04.7.61 1.04 1.59.74 1.98.57.06-.44.24-.74.43-.91-1.5-.17-3.08-.75-3.08-3.34 0-.74.26-1.34.7-1.82-.07-.17-.3-.86.07-1.79 0 0 .57-.18 1.87.7a6.5 6.5 0 0 1 3.4 0c1.3-.88 1.87-.7 1.87-.7.37.93.14 1.62.07 1.79.44.48.7 1.08.7 1.82 0 2.6-1.58 3.17-3.09 3.33.25.21.46.63.46 1.26v1.87c0 .18.12.39.47.33A6.8 6.8 0 0 0 8 1.2Z"/></svg>`,
+  bilibili: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true"><path d="M4.8 2.4L6.6 4.4M11.2 2.4L9.4 4.4"/><rect x="2" y="4.5" width="12" height="9" rx="1.5"/><path d="M5.6 8v1.8M10.4 8v1.8"/></svg>`,
+};
+
+export function mountHomeView(container: HTMLElement): () => void {
+  const recentPosts = getAllPosts().slice(0, 3);
+  let activeProfile = PERSONA_PROFILES[getCurrentIdentity()];
+  let activeTechName = activeProfile.techItems[0]?.name ?? '';
+  let openedQaIndex: number | null = 0;
+
+  container.innerHTML = `
+    <div class="home" id="homeRoot">
+      <section class="home-hero" data-reveal>
+        <div class="hero-copy" id="heroCopy">
+          <button type="button" class="hero-wordmark-btn" id="heroWordmarkBtn"></button>
+
+          <div class="hero-meta-row">
+            <span class="click-counter is-hero" id="heroClickCounter" title="名字点击计数器">×0</span>
+            <span class="unlock-toast" id="heroUnlockToast" aria-live="polite"></span>
+            <div class="persona-badges" id="personaBadges"></div>
+          </div>
+
+          <p class="hero-lead" id="heroLead"></p>
+          <div class="hero-bio" id="heroBio"></div>
+
+          <div class="hero-links">
+            <a class="hbtn is-primary" href="/me/blog/" data-link>${ICONS.blog}<span>BLOG</span></a>
+            <a class="hbtn is-ghost" href="/me/experiments" data-link>${ICONS.lab}<span>EXPERIMENTS</span></a>
+            ${SOCIAL_LINKS.map((link) => {
+              const icon = link.label.toLowerCase() === 'github' ? ICONS.github : ICONS.bilibili;
+              return `<a class="hbtn is-social" href="${link.href}" target="_blank" rel="noopener noreferrer">${icon}<span>${link.label}</span></a>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="hero-art">
+          <div class="art-inner" id="artInner">
+            <i class="art-s s1"></i><i class="art-s s2"></i><i class="art-s s3"></i><i class="art-s s4"></i><i class="art-s s5"></i>
+            <b class="art-plus p1" aria-hidden="true">+</b><b class="art-plus p2" aria-hidden="true">+</b>
+
+            <button type="button" class="art-avatar" id="heroAvatarBtn" aria-label="切换身份">
+              <img src="/avatars/lynnhma.png" alt="" id="heroAvatarImg" width="170" height="170" />
+            </button>
+
+            <div class="code-card" id="personaCodeCard">
+              <div class="code-card-head">
+                <span class="code-dots" aria-hidden="true"><i></i><i></i></span>
+                <span class="code-card-title" id="personaCodeTitle">{ CODE }</span>
+              </div>
+              <pre class="code-card-body" id="personaCodeBody"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Standalone Identity Portal Strip (only shown for NurlMe / CunMin18 so Hero stays a clean 4-button row) -->
+      <div id="identityPortalMount"></div>
+
+      <div class="bento">
+        <section class="tile t-qa" data-reveal>
+          <header class="tile-head"><span class="tile-no">01</span><h2 id="qaSectionTitle">关于这边</h2></header>
+          <div class="qa-list" id="qaList"></div>
+        </section>
+
+        <section class="tile t-tools" data-reveal>
+          <header class="tile-head"><span class="tile-no">02</span><h2 id="techSectionTitle">常用工具与语言</h2></header>
+          <div class="chip-cloud" id="techChipCloud"></div>
+          <div class="tech-footnote" id="techFootnote" aria-live="polite"></div>
+        </section>
+
+        <section class="tile t-notes" data-reveal>
+          <header class="tile-head">
+            <span class="tile-no">03</span><h2>最近笔记</h2>
+            <a class="text-link tile-more" href="/me/blog/" data-link>全部 →</a>
+          </header>
+          <div class="mini-post-list">
+            ${recentPosts
+              .map(
+                (post, i) => `
+              <a class="mini-post-row" href="/me/blog/${post.slug}" data-link>
+                <span class="mini-post-no">${pad2(i + 1)}</span>
+                <span class="mini-post-main">
+                  <strong>${escapeHtml(post.title)}</strong>
+                  <em>${post.date}</em>
+                </span>
+              </a>`
+              )
+              .join('')}
+          </div>
+        </section>
+
+        <a class="tile t-lab" href="/me/experiments" data-link data-reveal>
+          <header class="tile-head"><span class="tile-no">04</span><span class="unlock-ratio" id="homeUnlockRatio">1 / 3</span></header>
+          <h2 class="lab-big">EXPERIMENTS</h2>
+          <div class="unlock-pills" id="homeUnlockPills"></div>
+          <span class="lab-go">进入档案室 →</span>
+        </a>
+      </div>
+    </div>
+  `;
+
+  const copyEl = container.querySelector<HTMLElement>('#heroCopy');
+  const artInner = container.querySelector<HTMLElement>('#artInner');
+  const heroAvatarBtn = container.querySelector<HTMLButtonElement>('#heroAvatarBtn');
+  const heroAvatarImg = container.querySelector<HTMLImageElement>('#heroAvatarImg');
+  const heroWordmarkBtn = container.querySelector<HTMLButtonElement>('#heroWordmarkBtn');
+  const heroCounter = container.querySelector<HTMLElement>('#heroClickCounter');
+  const unlockToast = container.querySelector<HTMLElement>('#heroUnlockToast');
+  const badgesEl = container.querySelector<HTMLElement>('#personaBadges');
+  const leadEl = container.querySelector<HTMLElement>('#heroLead');
+  const bioEl = container.querySelector<HTMLElement>('#heroBio');
+  const portalMount = container.querySelector<HTMLElement>('#identityPortalMount');
+  const codeTitleEl = container.querySelector<HTMLElement>('#personaCodeTitle');
+  const codeBodyEl = container.querySelector<HTMLElement>('#personaCodeBody');
+  const qaTitleEl = container.querySelector<HTMLElement>('#qaSectionTitle');
+  const qaListEl = container.querySelector<HTMLElement>('#qaList');
+  const techTitleEl = container.querySelector<HTMLElement>('#techSectionTitle');
+  const techCloudEl = container.querySelector<HTMLElement>('#techChipCloud');
+  const techFootnoteEl = container.querySelector<HTMLElement>('#techFootnote');
+  const unlockRatioEl = container.querySelector<HTMLElement>('#homeUnlockRatio');
+  const unlockPillsEl = container.querySelector<HTMLElement>('#homeUnlockPills');
+
+  let toastTimer = 0;
+
+  function renderUnlockSummary(): void {
+    const unlocked = getUnlockedIdentities();
+    const count = 1 + unlocked.size;
+    if (unlockRatioEl) unlockRatioEl.textContent = `${count} / 3`;
+
+    if (unlockPillsEl) {
+      const nUnlocked = isIdentityUnlocked('NurlMe');
+      const cUnlocked = isIdentityUnlocked('CunMin18');
+      unlockPillsEl.innerHTML = `
+        <span class="unlock-chip is-open">LynnH</span>
+        <span class="unlock-chip ${nUnlocked ? 'is-open' : 'is-locked'}">${nUnlocked ? 'NurlMe' : 'N▓r#M░'}</span>
+        <span class="unlock-chip ${cUnlocked ? 'is-open' : 'is-locked'}">${cUnlocked ? 'CunMin18' : 'C▒█M▓n#8'}</span>
+      `;
+    }
+  }
+
+  function renderQaList(profile: (typeof PERSONA_PROFILES)[IdentityId]): void {
+    if (!qaListEl) return;
+    if (openedQaIndex !== null && openedQaIndex >= profile.qa.length) {
+      openedQaIndex = 0;
+    }
+
+    qaListEl.innerHTML = profile.qa
+      .map((item, idx) => {
+        const isOpen = openedQaIndex === idx;
+        return `
+          <div class="qa-item${isOpen ? ' is-open' : ''}" data-qa-idx="${idx}">
+            <button type="button" class="qa-trigger" aria-expanded="${isOpen ? 'true' : 'false'}">
+              <span class="qa-q">${escapeHtml(item.q)}</span>
+              <span class="qa-plus" aria-hidden="true">${isOpen ? '−' : '+'}</span>
+            </button>
+            <div class="qa-panel" ${isOpen ? '' : 'hidden'}>
+              <p>${escapeHtml(item.a)}</p>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  function renderTechStack(profile: (typeof PERSONA_PROFILES)[IdentityId]): void {
+    if (!techCloudEl || !techFootnoteEl) return;
+    const items = profile.techItems;
+    if (!items.some((t) => t.name === activeTechName)) {
+      activeTechName = items[0]?.name ?? '';
+    }
+
+    techCloudEl.innerHTML = items
+      .map(
+        (item) => `
+        <button
+          type="button"
+          class="tech-chip${item.name === activeTechName ? ' is-selected' : ''}"
+          data-tone="${item.tone}"
+          data-tech="${escapeHtml(item.name)}"
+        >${escapeHtml(item.name)}</button>`
+      )
+      .join('');
+
+    const selected = items.find((x) => x.name === activeTechName) ?? items[0];
+    if (selected) {
+      techFootnoteEl.innerHTML = `<span class="tech-footnote-name">${escapeHtml(
+        selected.name
+      )}</span>— <span>${escapeHtml(selected.note)}</span>`;
+    }
+  }
+
+  function applyPersona(state?: IdentityState): void {
+    const id = state?.current ?? getCurrentIdentity();
+    const clicks = state?.clicks ?? getIdentityClicks();
+    const profile = PERSONA_PROFILES[id];
+    activeProfile = profile;
+
+    document.body.dataset.mePersona = id.toLowerCase();
+
+    if (heroAvatarImg) {
+      heroAvatarImg.classList.toggle('is-pixel', id === 'NurlMe');
+      if (state?.glitchLevel === 'heavy' && id === 'CunMin18') {
+        heroAvatarImg.src = '/avatars/cunmin18-hacked.png';
+        window.setTimeout(() => {
+          if (getCurrentIdentity() === 'CunMin18') {
+            heroAvatarImg.src = '/avatars/cunmin18.png';
+          }
+        }, 280);
+      } else {
+        heroAvatarImg.src =
+          id === 'NurlMe'
+            ? '/avatars/nurlme.png'
+            : id === 'CunMin18'
+              ? '/avatars/cunmin18.png'
+              : '/avatars/lynnhma.png';
+      }
+    }
+
+    renderWordmark(heroWordmarkBtn, id, 'hero', state?.prev);
+    renderClickCounter(heroCounter, clicks, id, Boolean(state));
+
+    if (unlockToast && state?.justUnlocked) {
+      unlockToast.textContent = `已解锁 ${state.justUnlocked}`;
+      unlockToast.classList.add('is-visible');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        unlockToast.classList.remove('is-visible');
+      }, 2600);
+    }
+
+    if (badgesEl) {
+      badgesEl.innerHTML = profile.badges
+        .map((b) => `<span class="persona-badge" data-tone="${b.tone}">${escapeHtml(b.text)}</span>`)
+        .join('');
+    }
+
+    if (leadEl) leadEl.textContent = profile.tagline;
+    if (bioEl) {
+      bioEl.innerHTML = profile.bio.map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+    }
+
+    if (codeTitleEl) codeTitleEl.textContent = `{ ${profile.codeTitle} }`;
+    if (codeBodyEl) {
+      codeBodyEl.textContent = profile.codeLines.join('\n');
+    }
+
+    if (portalMount) {
+      if (profile.portalHref && profile.portalLabel) {
+        const sub =
+          id === 'NurlMe'
+            ? '保留 2024–2025 原始 Dimension 模板、事迹 PART 1–5、下载与提交归档'
+            : '绿袍村民独立方块官网：交易柜台、快捷栏彩蛋与服务器存档';
+        portalMount.innerHTML = `
+          <a class="identity-portal-banner" href="${profile.portalHref}" data-link>
+            <span class="ipb-left">
+              <span class="ipb-tag">${id.toUpperCase()} // SITE</span>
+              <strong>${escapeHtml(sub)}</strong>
+            </span>
+            <span class="ipb-cta">${ICONS.portal}<span>进入 ${profile.portalLabel}</span></span>
+          </a>`;
+      } else {
+        portalMount.innerHTML = '';
+      }
+    }
+
+    if (qaTitleEl) qaTitleEl.textContent = profile.qaTitle;
+    if (techTitleEl) techTitleEl.textContent = profile.techTitle;
+
+    renderQaList(profile);
+    renderTechStack(profile);
+    renderUnlockSummary();
+
+    if (state && isMotionAllowed()) {
+      copyEl?.animate(
+        [
+          { opacity: 0.5, transform: 'translate3d(0, 10px, 0)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 360, easing: SILKY_EASE }
+      );
+      artInner?.animate(
+        [
+          { transform: 'scale(0.97) rotate(-1deg)' },
+          { transform: 'none' },
+        ],
+        { duration: 420, easing: SILKY_EASE }
+      );
+    }
+  }
+
+  const onIdentityTrigger = (e: Event) => {
+    advanceIdentityEgg(e.currentTarget as HTMLElement);
+  };
+
+  const onPointerBlur = (e: PointerEvent) => {
+    if (e.pointerType) (e.currentTarget as HTMLElement).blur();
+  };
+
+  const onQaClick = (e: Event) => {
+    const trigger = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('.qa-trigger');
+    if (!trigger || !qaListEl) return;
+    const itemEl = trigger.closest<HTMLElement>('.qa-item');
+    if (!itemEl) return;
+    const idx = Number(itemEl.dataset.qaIdx ?? 0);
+
+    animateHeightTransition(
+      qaListEl,
+      () => {
+        openedQaIndex = openedQaIndex === idx ? null : idx;
+        renderQaList(activeProfile);
+      },
+      300
+    );
+  };
+
+  const onChipClick = (e: Event) => {
+    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('.tech-chip');
+    if (!btn || !techCloudEl || !techFootnoteEl) return;
+    const found = activeProfile.techItems.find((x) => x.name === btn.dataset.tech);
+    if (!found) return;
+    activeTechName = found.name;
+    techCloudEl
+      .querySelectorAll<HTMLButtonElement>('.tech-chip')
+      .forEach((c) => c.classList.toggle('is-selected', c === btn));
+    animateFootnoteSwap(techFootnoteEl, found.name, found.note);
+  };
+
+  heroWordmarkBtn?.addEventListener('click', onIdentityTrigger);
+  heroAvatarBtn?.addEventListener('click', onIdentityTrigger);
+  heroWordmarkBtn?.addEventListener('pointerup', onPointerBlur);
+  heroAvatarBtn?.addEventListener('pointerup', onPointerBlur);
+  qaListEl?.addEventListener('click', onQaClick);
+  techCloudEl?.addEventListener('click', onChipClick);
+
+  applyPersona();
+  const offIdentity = subscribeIdentity((s) => applyPersona(s));
+
+  return () => {
+    window.clearTimeout(toastTimer);
+    delete document.body.dataset.mePersona;
+    offIdentity();
+    heroWordmarkBtn?.removeEventListener('click', onIdentityTrigger);
+    heroAvatarBtn?.removeEventListener('click', onIdentityTrigger);
+    heroWordmarkBtn?.removeEventListener('pointerup', onPointerBlur);
+    heroAvatarBtn?.removeEventListener('pointerup', onPointerBlur);
+    qaListEl?.removeEventListener('click', onQaClick);
+    techCloudEl?.removeEventListener('click', onChipClick);
+  };
+}

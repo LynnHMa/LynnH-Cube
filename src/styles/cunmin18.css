@@ -1,0 +1,462 @@
+/* /cunmin18: Dimension-Mirrored Layout in Authentic Minecraft Block & Chest GUI Aesthetic (Zero Gradients/Blur) */
+body[data-realm='cunmin18'] {
+  background-color: #203144;
+  color: #1f2429;
+  font-family: var(--font-mono), var(--font-sans);
+}
+
+.mc-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #203144;
+  background-image: url('/cunmin18-bg.jpg');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.mc-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 28, 40, 0.54);
+}
+
+.mc-world {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.mc-stage {
+  width: min(840px, calc(100% - 28px));
+  flex: 1;
+  margin: 0 auto;
+  padding: 20px 0 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.mc-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mc-stone-btn {
+  border: 2px solid #1b1b1b;
+  background: #9e9e9e;
+  box-shadow: inset 2px 2px 0 #d4d4d4, inset -2px -2px 0 #5b5b5b;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #2b2b2b;
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mc-stone-btn:hover {
+  background: #639bff;
+  box-shadow: inset 2px 2px 0 #a3c4ff, inset -2px -2px 0 #2e569c;
+}
+
+/* Dimension-Mirrored Vertical Hub */
+.mc-dim-hub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 720px;
+  width: 100%;
+  margin: auto;
+}
+
+.mc-dim-hub[hidden],
+.mc-modal-backdrop[hidden] {
+  display: none;
+}
+
+.mc-hub-avatar {
+  width: 102px;
+  height: 102px;
+  background: #c6c6c6;
+  border: 3px solid #1b1b1b;
+  box-shadow: inset 3px 3px 0 #ffffff, inset -3px -3px 0 #555555;
+  padding: 6px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.mc-hub-avatar:hover {
+  background: #d8ead5;
+}
+
+.mc-portrait-img {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  display: block;
+}
+
+.mc-stem {
+  width: 4px;
+  height: 30px;
+  background: #50e048;
+  border-left: 1px solid #1b4d22;
+  border-right: 1px solid #1b4d22;
+}
+
+.mc-hub-banner {
+  width: 100%;
+  background: #c6c6c6;
+  border: 3px solid #1b1b1b;
+  box-shadow: inset 3px 3px 0 #ffffff, inset -3px -3px 0 #555555;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.mc-hub-speech {
+  margin: 0;
+  background: #12051c;
+  border: 2px solid #5000ff;
+  color: #eef2f7;
+  padding: 5px 14px;
+  font-size: 13px;
+}
+
+.mc-xp-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #2f2f2f;
+  font-weight: 700;
+}
+
+.mc-xp-bar {
+  width: 160px;
+  height: 11px;
+  background: #2f2f2f;
+  border: 2px solid #1b1b1b;
+  padding: 1px;
+}
+
+.mc-xp-fill {
+  height: 100%;
+  background: #50e048;
+  width: 35%;
+  transition: width 240ms ease-out;
+}
+
+/* Connected Horizontal Stone Nav Bar (Mirrors Dimension Nav) */
+.mc-dim-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  border: 3px solid #1b1b1b;
+  background: #8b8b8b;
+}
+
+.mc-nav-btn {
+  border: 0;
+  border-left: 2px solid #1b1b1b;
+  background: #a4a4a4;
+  box-shadow: inset 2px 2px 0 #dcdcdc, inset -2px -2px 0 #5f5f5f;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #2b2b2b;
+  padding: 10px 18px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mc-nav-btn:first-child {
+  border-left: 0;
+}
+
+.mc-nav-btn:hover {
+  background: #55a846;
+  box-shadow: inset 2px 2px 0 #8ee47d, inset -2px -2px 0 #2e6724;
+}
+
+.mc-nav-btn.is-exit {
+  background: #6f8198;
+  box-shadow: inset 2px 2px 0 #9db2cc, inset -2px -2px 0 #3f4d60;
+}
+
+/* Centered Minecraft Chest / Villager Modal Window */
+.mc-modal-backdrop {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 0;
+}
+
+.mc-window {
+  width: min(760px, 100%);
+  background: #c6c6c6;
+  border: 3px solid #1b1b1b;
+  box-shadow: inset 3px 3px 0 #ffffff, inset -3px -3px 0 #555555;
+  padding: 18px 20px;
+}
+
+.mc-window-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #8b8b8b;
+}
+
+.mc-modal-title {
+  font-size: 15px;
+  color: #1f2429;
+}
+
+.mc-close-btn {
+  width: 30px;
+  height: 30px;
+  border: 2px solid #1b1b1b;
+  background: #d9534f;
+  box-shadow: inset 2px 2px 0 #f28b88, inset -2px -2px 0 #8c2825;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mc-profile-grid,
+.mc-trade-grid {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 16px;
+}
+
+.mc-trade-grid {
+  grid-template-columns: 1fr 1fr;
+}
+
+.mc-portrait-box {
+  background: #8b8b8b;
+  border: 2px solid #1b1b1b;
+  box-shadow: inset 2px 2px 0 #373737, inset -2px -2px 0 #ffffff;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.mc-speech {
+  width: 100%;
+  background: #12051c;
+  border: 2px solid #5000ff;
+  color: #f4f4f4;
+  font-size: 12.5px;
+  line-height: 1.5;
+  padding: 8px 10px;
+}
+
+.mc-trade-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mc-trade-row {
+  width: 100%;
+  text-align: left;
+  border: 2px solid #373737;
+  background: #a8a8a8;
+  box-shadow: inset 2px 2px 0 #d6d6d6, inset -2px -2px 0 #666666;
+  padding: 9px 12px;
+  display: grid;
+  grid-template-columns: 88px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: #1c1c1c;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.mc-trade-row:hover,
+.mc-trade-row.is-selected {
+  background: #92b66c;
+  box-shadow: inset 2px 2px 0 #c1e49c, inset -2px -2px 0 #4d6e2d;
+  color: #102408;
+}
+
+.mc-emerald-cost {
+  color: #155c1c;
+  font-size: 12px;
+}
+
+.mc-trade-status {
+  font-size: 11px;
+  color: #3f3f3f;
+}
+
+.mc-tooltip {
+  background: #12051c;
+  border: 2px solid #5000ff;
+  color: #eef2f7;
+  padding: 14px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.mc-tooltip-title {
+  color: #55ff55;
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.mc-tooltip p {
+  margin: 0 0 8px;
+  color: #cccccc;
+}
+
+.mc-tooltip a {
+  color: #55ffff;
+  text-decoration: underline;
+}
+
+/* 9-Slot Hotbar inside Modal */
+.mc-hotbar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.mc-hotbar-caption {
+  width: 100%;
+  background: #12051c;
+  border: 2px solid #5000ff;
+  color: #ffffff;
+  font-size: 13px;
+  padding: 8px 12px;
+  text-align: center;
+}
+
+.mc-hotbar-caption b {
+  color: #ffdd55;
+  margin-right: 8px;
+}
+
+.mc-hotbar {
+  display: grid;
+  grid-template-columns: repeat(9, 48px);
+  background: #8b8b8b;
+  border: 3px solid #1b1b1b;
+  padding: 4px;
+  gap: 4px;
+}
+
+.mc-slot {
+  width: 48px;
+  height: 48px;
+  border: 2px solid #373737;
+  background: #8b8b8b;
+  box-shadow: inset 2px 2px 0 #555555, inset -2px -2px 0 #d0d0d0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  position: relative;
+  padding: 0;
+}
+
+.mc-slot.is-selected {
+  border-color: #ffffff;
+  background: #a6a6a6;
+}
+
+.mc-slot-key {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-size: 9.5px;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #1b1b1b;
+  line-height: 1;
+}
+
+.mc-pixel-gem {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #1b1b1b;
+  display: block;
+}
+
+.mc-hotbar-tip {
+  margin: 0;
+  font-size: 12px;
+  color: #3f3f3f;
+}
+
+.mc-footer {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+}
+
+.mc-ground {
+  width: 100%;
+  height: 46px;
+  background-color: #8a5f3d;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='46'%3E%3Crect width='32' height='12' fill='%235DA844'/%3E%3Crect x='0' y='12' width='16' height='5' fill='%234A8B34'/%3E%3Crect x='16' y='12' width='16' height='4' fill='%236BBE4F'/%3E%3Crect x='0' y='17' width='32' height='29' fill='%238A5F3D'/%3E%3Crect x='4' y='22' width='6' height='5' fill='%23724C30'/%3E%3Crect x='20' y='32' width='8' height='5' fill='%239C6D48'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  border-top: 3px solid #2b4e1e;
+}
+
+@media (max-width: 700px) {
+  .mc-dim-nav {
+    flex-direction: column;
+    width: min(260px, 100%);
+  }
+
+  .mc-nav-btn {
+    border-left: 0;
+    border-top: 2px solid #1b1b1b;
+  }
+
+  .mc-nav-btn:first-child {
+    border-top: 0;
+  }
+
+  .mc-profile-grid,
+  .mc-trade-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mc-hotbar {
+    grid-template-columns: repeat(9, 1fr);
+    width: 100%;
+  }
+
+  .mc-slot {
+    width: auto;
+    height: 36px;
+  }
+}

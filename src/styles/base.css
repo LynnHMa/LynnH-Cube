@@ -1,0 +1,511 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100vh;
+  color-scheme: light;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: var(--rule-step);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+/* Default /me & /me/blog/ outer desk: Macaron Sky Grid with Blue+Red Registration Marks */
+body {
+  background-color: var(--desk);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M64 0H0V64' fill='none' stroke='%23DCE9F7' stroke-width='1'/%3E%3Cpath d='M30 32h4M32 30v4' stroke='%23B9D8F7' stroke-width='1.5' stroke-linecap='square'/%3E%3Ccircle cx='64' cy='64' r='1.5' fill='%23F5C7CE'/%3E%3C/svg%3E");
+  background-size: 64px 64px;
+}
+
+::selection {
+  background: var(--blue-wash);
+  color: var(--blue-ink);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.canvas-wrap {
+  width: min(840px, calc(100% - 36px));
+  margin: 0 auto;
+}
+
+/* Cool Snow-White Ruled Notebook Sheet ONLY around reading/content areas */
+.notebook-sheet {
+  position: relative;
+  background-color: var(--sheet);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cline x1='0' y1='31.5' x2='32' y2='31.5' stroke='%23E3EEF9' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: var(--rule-step) var(--rule-step);
+  background-position: 0 0;
+  border: 1px solid var(--sheet-border);
+  border-radius: 4px;
+  padding: 36px 46px 40px 68px;
+}
+
+/* Flat paper stack underneath (zero blur!) */
+.notebook-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 6px -6px -6px 6px;
+  background: var(--sheet-stack);
+  border: 1px solid var(--sheet-border);
+  border-radius: 4px;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Classic subtle red margin line */
+.notebook-sheet::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 44px;
+  width: 1px;
+  background: var(--margin-red);
+  pointer-events: none;
+}
+
+/* Binder punch holes along the left sheet edge */
+.binder-holes {
+  position: absolute;
+  left: 14px;
+  top: 40px;
+  bottom: 40px;
+  width: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.binder-holes i {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--desk);
+  border: 1px solid var(--sheet-border);
+}
+
+/* Open Minimal Header on Desk */
+.kiss-header {
+  height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand-easter-btn {
+  border: 0;
+  background: transparent;
+  padding: 4px 6px 4px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  border-radius: var(--radius);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.brand-avatar {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  transition: transform 180ms var(--ease-spring);
+}
+
+.brand-avatar.is-pixel {
+  image-rendering: pixelated;
+}
+
+.brand-easter-btn:hover .brand-avatar {
+  transform: rotate(-6deg) scale(1.08);
+}
+
+.kiss-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.kiss-nav {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 4px;
+  white-space: nowrap;
+}
+
+.nav-underline-rail {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--blue);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.nav-underline-rail.is-red {
+  background: var(--red);
+}
+
+.nav-underline-rail.is-lab {
+  background: #4690dc;
+}
+
+/* Creative Mechanical Split-Flap Odometer Click Counter (Adapts per Identity) */
+.click-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px 2px 7px;
+  background: #141c2b;
+  color: #f8fafc;
+  border: 2px solid #141c2b;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.odo-prefix {
+  font-size: 10px;
+  color: #6fb6f5;
+  letter-spacing: 0.04em;
+}
+
+.odo-digits {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.odo-drum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 13px;
+  height: 17px;
+  overflow: hidden;
+  background: #232d42;
+  color: #ffffff;
+  border-bottom: 1px solid #0b101b;
+  position: relative;
+}
+
+.odo-char {
+  display: block;
+}
+
+.odo-pips {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-left: 1px;
+}
+
+.odo-pips i {
+  display: block;
+  width: 4px;
+  height: 4px;
+  background: #3d4a66;
+}
+
+.odo-pips i.is-lit {
+  background: #38bdf8;
+}
+
+.odo-pips i.is-lit.is-second {
+  background: #4ade59;
+}
+
+.click-counter.is-hero {
+  padding: 4px 8px 4px 9px;
+  font-size: 12.5px;
+  box-shadow: 3px 3px 0 var(--c1, #f25c5c);
+}
+
+.click-counter.is-hero .odo-drum {
+  min-width: 16px;
+  height: 21px;
+}
+
+/* LynnH: Hex register drafting counter */
+.click-counter[data-identity='LynnH'] {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #2f6bff;
+}
+
+.click-counter[data-identity='LynnH'] .odo-prefix {
+  color: #2f6bff;
+}
+
+.click-counter[data-identity='LynnH'] .odo-drum {
+  background: #e5eeff;
+  color: #0f172a;
+  border-bottom-color: #2f6bff;
+}
+
+/* NurlMe: Deep sapphire channel counter */
+.click-counter[data-identity='NurlMe'] {
+  background: #0a1936;
+  border-color: #2563eb;
+  color: #e0f2fe;
+}
+
+.click-counter[data-identity='NurlMe'] .odo-prefix {
+  color: #38bdf8;
+}
+
+.click-counter[data-identity='NurlMe'] .odo-drum {
+  background: #132c5c;
+  color: #ffffff;
+  border-bottom-color: #38bdf8;
+}
+
+/* CunMin18: Minecraft inventory emerald item-stack slot */
+.click-counter[data-identity='CunMin18'] {
+  background: #8b8b8b;
+  border: 2px solid #1b1b1b;
+  box-shadow: inset 2px 2px 0 #555555, inset -2px -2px 0 #e0e0e0;
+  padding: 2px 6px;
+  gap: 5px;
+}
+
+.click-counter[data-identity='CunMin18'] .odo-drum {
+  background: transparent;
+  border: 0;
+  min-width: 9px;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #1b1b1b;
+}
+
+.odo-emerald {
+  width: 10px;
+  height: 12px;
+  display: inline-block;
+  background: #4ade59;
+  border: 2px solid #141714;
+  box-shadow: inset 2px 2px 0 #a3ffad;
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+
+.click-counter.is-milestone {
+  border-color: #f25c5c;
+}
+
+.kiss-nav-link {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink-sub);
+  white-space: nowrap;
+  transition: color var(--motion-fast);
+}
+
+.kiss-nav-link:hover {
+  color: var(--ink);
+}
+
+.kiss-nav-link.is-active {
+  color: var(--blue-ink);
+}
+
+.kiss-nav-link[data-route='experiments'].is-active {
+  color: #3678b5;
+}
+
+.kiss-nav-link[data-route='blog'].is-active {
+  color: var(--red-ink);
+}
+
+/* Quiet Borderless Icon-Only Motion Toggle */
+.motion-icon-btn {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-sub);
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: color var(--motion-fast), background-color var(--motion-fast), transform 180ms var(--ease-spring);
+}
+
+.motion-icon-btn:hover {
+  color: var(--ink);
+  background: rgba(120, 140, 170, 0.14);
+}
+
+.motion-icon-btn:active {
+  transform: scale(0.92);
+}
+
+.motion-icon-btn[aria-pressed='false'] {
+  color: var(--ink-muted);
+  opacity: 0.65;
+}
+
+main.canvas-wrap {
+  flex: 1;
+  padding: 8px 0 44px;
+}
+
+/* Shared Sliding Row Highlight */
+.hover-list-wrap {
+  position: relative;
+}
+
+.row-highlight-bg {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: 0;
+  background: var(--blue-wash);
+  border-radius: var(--radius);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+}
+
+.row-highlight-bg.is-red {
+  background: var(--red-wash);
+}
+
+.row-highlight-bg.is-nurlme {
+  background: var(--nurlme-wash);
+}
+
+.row-highlight-bg.is-mc {
+  background: var(--mc-green-wash);
+}
+
+.hover-list-wrap > :not(.row-highlight-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Quiet Footer */
+.kiss-footer {
+  padding: 16px 4px 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--ink-sub);
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.footer-links a:hover {
+  color: var(--blue-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-smooth);
+}
+
+html.motion-disabled *,
+html.motion-disabled *::before,
+html.motion-disabled *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .canvas-wrap {
+    width: calc(100% - 22px);
+  }
+
+  .kiss-header {
+    height: auto;
+    min-height: 58px;
+    padding: 10px 0;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .kiss-nav-group {
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .notebook-sheet {
+    padding: 24px 18px 28px 20px;
+  }
+
+  .notebook-sheet::before {
+    inset: 4px -4px -4px 4px;
+  }
+
+  .notebook-sheet::after,
+  .binder-holes {
+    display: none;
+  }
+
+  .kiss-nav {
+    gap: 14px;
+  }
+}
