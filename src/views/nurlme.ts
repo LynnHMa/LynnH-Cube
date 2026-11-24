@@ -9,6 +9,7 @@ import {
 } from '../data/nurlme';
 import { isMotionAllowed, SILKY_EASE } from '../motion/engine';
 import { renderWordmark } from '../motion/wordmarks';
+import { withBase } from '../utils/paths';
 
 type DimTabId = 'intro' | 'work' | 'download' | 'useful' | 'history' | 'about' | 'commits';
 
@@ -28,12 +29,12 @@ export function mountNurlMeView(container: HTMLElement): () => void {
   container.innerHTML = `
     <div class="dim-bg" aria-hidden="true"></div>
     <div class="dim-wrapper" id="dimWrapper">
-      <a class="dim-back-pill" href="/me" data-link>← 返回 /me</a>
+      <a class="dim-back-pill" href="${withBase('/me')}" data-link>← 返回 /me</a>
 
       <!-- Centered HTML5 UP Dimension Hub -->
       <header class="dim-header" id="dimHeader">
         <div class="dim-logo">
-          <img src="/avatars/nurlme.png" alt="糯米-NurlMe 像素头像" class="dim-logo-img" width="85" height="85" />
+          <img src="${withBase('/avatars/nurlme.png')}" alt="糯米-NurlMe 像素头像" class="dim-logo-img" width="85" height="85" />
         </div>
 
         <div class="dim-stem" aria-hidden="true"></div>
@@ -198,7 +199,7 @@ export function mountNurlMeView(container: HTMLElement): () => void {
     });
 
     if (updateHash) {
-      window.history.replaceState({}, '', `/nurlme#${id}`);
+      window.history.replaceState({}, '', `${withBase('/nurlme')}#${id}`);
     }
 
     if (isMotionAllowed()) {
@@ -219,7 +220,7 @@ export function mountNurlMeView(container: HTMLElement): () => void {
     dimWrapper.classList.remove('is-article-visible');
     dimMain.hidden = true;
     dimHeader.hidden = false;
-    window.history.replaceState({}, '', '/nurlme');
+    window.history.replaceState({}, '', withBase('/nurlme'));
 
     if (isMotionAllowed()) {
       dimHeader.animate(

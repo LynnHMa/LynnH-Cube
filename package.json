@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "vite build && node -e \"const fs=require('fs');for(const d of ['dist/me/blog','dist/me/experiments','dist/nurlme','dist/cunmin18'])fs.mkdirSync(d,{recursive:true});for(const f of ['dist/404.html','dist/me/index.html','dist/me/blog/index.html','dist/me/experiments/index.html','dist/nurlme/index.html','dist/cunmin18/index.html'])fs.copyFileSync('dist/index.html',f)\"",
+    "build": "vite build && node scripts/postbuild.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

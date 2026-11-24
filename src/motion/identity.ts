@@ -1,5 +1,6 @@
 import { isMotionAllowed } from './engine';
 import { playSignalGlitch } from './glitch';
+import { withBase } from '../utils/paths';
 
 export type IdentityId = 'LynnHMa' | 'LynnH' | 'NurlMe' | 'CunMin18';
 export type UnlockableIdentity = 'NurlMe' | 'CunMin18';
@@ -14,22 +15,22 @@ export interface IdentityMeta {
 export const IDENTITY_META: Record<IdentityId, IdentityMeta> = {
   LynnHMa: {
     id: 'LynnHMa',
-    avatar: '/avatars/lynnhma.png',
+    avatar: withBase('/avatars/lynnhma.png'),
   },
   LynnH: {
     id: 'LynnH',
-    avatar: '/avatars/lynnhma.png',
+    avatar: withBase('/avatars/lynnhma.png'),
   },
   NurlMe: {
     id: 'NurlMe',
-    avatar: '/avatars/nurlme.png',
-    portalHref: '/nurlme',
+    avatar: withBase('/avatars/nurlme.png'),
+    portalHref: withBase('/nurlme'),
     portalLabel: 'NurlMe 归档页 →',
   },
   CunMin18: {
     id: 'CunMin18',
-    avatar: '/avatars/cunmin18.png',
-    portalHref: '/cunmin18',
+    avatar: withBase('/avatars/cunmin18.png'),
+    portalHref: withBase('/cunmin18'),
     portalLabel: '村民拾八 MC 站 →',
   },
 };

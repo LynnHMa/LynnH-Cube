@@ -18,6 +18,7 @@ import {
 } from '../motion/identity';
 import { renderClickCounter } from '../motion/counter';
 import { renderWordmark } from '../motion/wordmarks';
+import { withBase } from '../utils/paths';
 
 function escapeHtml(s: string): string {
   return s
@@ -59,8 +60,8 @@ export function mountHomeView(container: HTMLElement): () => void {
           <div class="hero-bio" id="heroBio"></div>
 
           <div class="hero-links">
-            <a class="hbtn is-primary" href="/me/blog/" data-link>${ICONS.blog}<span>BLOG</span></a>
-            <a class="hbtn is-ghost" href="/me/experiments" data-link>${ICONS.lab}<span>EXPERIMENTS</span></a>
+            <a class="hbtn is-primary" href="${withBase('/me/blog/')}" data-link>${ICONS.blog}<span>BLOG</span></a>
+            <a class="hbtn is-ghost" href="${withBase('/me/experiments')}" data-link>${ICONS.lab}<span>EXPERIMENTS</span></a>
             ${SOCIAL_LINKS.map((link) => {
               const icon = link.label.toLowerCase() === 'github' ? ICONS.github : ICONS.bilibili;
               return `<a class="hbtn is-social" href="${link.href}" target="_blank" rel="noopener noreferrer">${icon}<span>${link.label}</span></a>`;
@@ -74,7 +75,7 @@ export function mountHomeView(container: HTMLElement): () => void {
             <b class="art-plus p1" aria-hidden="true">+</b><b class="art-plus p2" aria-hidden="true">+</b>
 
             <button type="button" class="art-avatar" id="heroAvatarBtn" aria-label="切换身份">
-              <img src="/avatars/lynnhma.png" alt="" id="heroAvatarImg" width="170" height="170" />
+              <img src="${withBase('/avatars/lynnhma.png')}" alt="" id="heroAvatarImg" width="170" height="170" />
             </button>
 
             <div class="code-card" id="personaCodeCard">
@@ -106,13 +107,13 @@ export function mountHomeView(container: HTMLElement): () => void {
         <section class="tile t-notes" data-reveal>
           <header class="tile-head">
             <span class="tile-no">03</span><h2>最近笔记</h2>
-            <a class="text-link tile-more" href="/me/blog/" data-link>全部 →</a>
+            <a class="text-link tile-more" href="${withBase('/me/blog/')}" data-link>全部 →</a>
           </header>
           <div class="mini-post-list">
             ${recentPosts
               .map(
                 (post, i) => `
-              <a class="mini-post-row" href="/me/blog/${post.slug}" data-link>
+              <a class="mini-post-row" href="${withBase(`/me/blog/${post.slug}`)}" data-link>
                 <span class="mini-post-no">${pad2(i + 1)}</span>
                 <span class="mini-post-main">
                   <strong>${escapeHtml(post.title)}</strong>
@@ -124,7 +125,7 @@ export function mountHomeView(container: HTMLElement): () => void {
           </div>
         </section>
 
-        <a class="tile t-lab" href="/me/experiments" data-link data-reveal>
+        <a class="tile t-lab" href="${withBase('/me/experiments')}" data-link data-reveal>
           <header class="tile-head"><span class="tile-no">04</span><span class="unlock-ratio" id="homeUnlockRatio">1 / 3</span></header>
           <h2 class="lab-big">EXPERIMENTS</h2>
           <div class="unlock-pills" id="homeUnlockPills"></div>
@@ -235,19 +236,19 @@ export function mountHomeView(container: HTMLElement): () => void {
     if (heroAvatarImg) {
       heroAvatarImg.classList.toggle('is-pixel', id === 'NurlMe');
       if (state?.glitchLevel === 'heavy' && id === 'CunMin18') {
-        heroAvatarImg.src = '/avatars/cunmin18-hacked.png';
+        heroAvatarImg.src = withBase('/avatars/cunmin18-hacked.png');
         window.setTimeout(() => {
           if (getCurrentIdentity() === 'CunMin18') {
-            heroAvatarImg.src = '/avatars/cunmin18.png';
+            heroAvatarImg.src = withBase('/avatars/cunmin18.png');
           }
         }, 280);
       } else {
         heroAvatarImg.src =
           id === 'NurlMe'
-            ? '/avatars/nurlme.png'
+            ? withBase('/avatars/nurlme.png')
             : id === 'CunMin18'
-              ? '/avatars/cunmin18.png'
-              : '/avatars/lynnhma.png';
+              ? withBase('/avatars/cunmin18.png')
+              : withBase('/avatars/lynnhma.png');
       }
     }
 
@@ -286,7 +287,7 @@ export function mountHomeView(container: HTMLElement): () => void {
             ? '保留 2024–2025 原始 Dimension 模板、事迹 PART 1–5、下载与提交归档'
             : '绿袍村民独立方块官网：交易柜台、快捷栏彩蛋与服务器存档';
         portalMount.innerHTML = `
-          <a class="identity-portal-banner" href="${profile.portalHref}" data-link>
+          <a class="identity-portal-banner" href="${withBase(profile.portalHref)}" data-link>
             <span class="ipb-left">
               <span class="ipb-tag">${id.toUpperCase()} // SITE</span>
               <strong>${escapeHtml(sub)}</strong>

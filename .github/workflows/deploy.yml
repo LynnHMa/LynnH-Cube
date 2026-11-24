@@ -1,0 +1,75 @@
+name: Build and Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      pages_ready: ${{ steps.pages.outcome == 'success' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+        continue-on-error: true
+
+      - name: Build static site
+        env:
+          VITE_BASE_PATH: ${{ steps.pages.outcome == 'success' && format('{0}/', steps.pages.outputs.base_path) || format('/{0}/', github.event.repository.name) }}
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+      - name: Explain Pages activation if not enabled yet
+        if: steps.pages.outcome != 'success'
+        run: |
+          {
+            echo "### GitHub Pages 尚未启用（静态构建已通过）"
+            echo ""
+            echo "1. 若使用 GitHub Free，请先在 **Settings -> General -> Danger Zone** 将仓库改为 **Public**（私有仓库仅 Pro/Enterprise 支持 Pages）。"
+            echo "2. 打开 **Settings -> Pages -> Build and deployment**，将 **Source** 设为 **GitHub Actions**。"
+            echo "3. 点击右上角 **Re-run all jobs**（或下次推送代码）即可自动发布上线。"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    if: needs.build.outputs.pages_ready == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

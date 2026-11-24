@@ -11,6 +11,7 @@ import { SITE } from './data/site';
 import { applyMotionClass, isMotionAllowed, SILKY_EASE } from './motion/engine';
 import { getCurrentIdentity, IDENTITY_META } from './motion/identity';
 import { observeScrollReveals, playSpatialWave } from './motion/wave-reveal';
+import { stripBase, withBase } from './utils/paths';
 import { renderFooter, renderHeader, type HeaderController } from './views/header';
 import { mountHomeView } from './views/home';
 import { mountExperimentsView } from './views/experiments';
@@ -61,18 +62,18 @@ function ensureRealmShell(realm: Realm): HTMLElement {
     headerCtrl = renderHeader(headerMount);
     renderFooter(footerMount);
     const id = getCurrentIdentity();
-    setFavicon(id === 'LynnHMa' || id === 'LynnH' ? '/favicon.png' : IDENTITY_META[id].avatar);
+    setFavicon(id === 'LynnHMa' || id === 'LynnH' ? withBase('/favicon.png') : IDENTITY_META[id].avatar);
   } else {
     app!.innerHTML = `<main id="realmMain"></main>`;
     pageMain = app!.querySelector<HTMLElement>('#realmMain')!;
-    setFavicon(realm === 'nurlme' ? '/avatars/nurlme.png' : '/avatars/cunmin18.png');
+    setFavicon(realm === 'nurlme' ? withBase('/avatars/nurlme.png') : withBase('/avatars/cunmin18.png'));
   }
 
   return pageMain;
 }
 
 function normalizePath(pathname: string): string {
-  const raw = pathname || '/';
+  const raw = stripBase(pathname) || '/';
   if (raw === '/' || raw === '/me' || raw === '/me/') {
     return '/me';
   }
@@ -101,8 +102,9 @@ function normalizePath(pathname: string): string {
 
 function renderRoute(pathname: string, scrollTop = true): void {
   const path = normalizePath(pathname);
-  if (window.location.pathname !== path) {
-    window.history.replaceState({}, '', path + window.location.hash);
+  const browserPath = withBase(path);
+  if (window.location.pathname !== browserPath) {
+    window.history.replaceState({}, '', browserPath + window.location.hash);
   }
 
   activeUnmount?.();
@@ -178,7 +180,7 @@ function navigate(urlString: string, push = true): void {
   const switchingRealm = currentRealm !== targetRealmOf(nextPath);
 
   if (push) {
-    window.history.pushState({}, '', nextPath + target.hash);
+    window.history.pushState({}, '', withBase(nextPath) + target.hash);
   }
 
   const runRender = () => renderRoute(nextPath, !target.hash);

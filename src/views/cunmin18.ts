@@ -1,6 +1,7 @@
 import { MC_HOTBAR, MC_TRADES, VILLAGER_LINES } from '../data/cunmin18';
 import { isMotionAllowed, SILKY_EASE, SPRING_EASE } from '../motion/engine';
 import { renderWordmark } from '../motion/wordmarks';
+import { withBase } from '../utils/paths';
 
 type McModalId = 'profile' | 'trades' | 'hotbar';
 
@@ -16,15 +17,15 @@ export function mountCunMin18View(container: HTMLElement): () => void {
     <div class="mc-world">
       <div class="mc-stage">
         <header class="mc-topbar">
-          <a class="mc-stone-btn" href="/me" data-link>← 返回 /me</a>
-          <a class="mc-stone-btn" href="/nurlme" data-link>/nurlme ↗</a>
+          <a class="mc-stone-btn" href="${withBase('/me')}" data-link>← 返回 /me</a>
+          <a class="mc-stone-btn" href="${withBase('/nurlme')}" data-link>/nurlme ↗</a>
         </header>
 
         <!-- Dimension-Mirrored Centered Minecraft Hub -->
         <section class="mc-dim-hub" id="mcDimHub">
           <button type="button" class="mc-hub-avatar" id="mcPortraitBtn" aria-label="村民拾八头像">
             <img
-              src="/avatars/cunmin18.png"
+              src="${withBase('/avatars/cunmin18.png')}"
               alt="村民拾八头像"
               class="mc-portrait-img"
               id="mcPortraitImg"
@@ -50,7 +51,7 @@ export function mountCunMin18View(container: HTMLElement): () => void {
             <button type="button" class="mc-nav-btn" data-mc-open="profile">村民档案</button>
             <button type="button" class="mc-nav-btn" data-mc-open="trades">交易与作品</button>
             <button type="button" class="mc-nav-btn" data-mc-open="hotbar">快捷栏装备</button>
-            <a class="mc-nav-btn is-exit" href="/me" data-link>/me 主页</a>
+            <a class="mc-nav-btn is-exit" href="${withBase('/me')}" data-link>/me 主页</a>
           </nav>
         </section>
 
@@ -91,7 +92,7 @@ export function mountCunMin18View(container: HTMLElement): () => void {
     return `
       <div class="mc-profile-grid">
         <div class="mc-portrait-box">
-          <img src="/avatars/cunmin18.png" alt="村民拾八" width="112" height="112" />
+          <img src="${withBase('/avatars/cunmin18.png')}" alt="村民拾八" width="112" height="112" />
           <div class="mc-speech">“${VILLAGER_LINES[speechIdx]}”</div>
         </div>
         <div class="mc-tooltip">
@@ -210,10 +211,10 @@ export function mountCunMin18View(container: HTMLElement): () => void {
     if (xpFill) xpFill.style.width = `${xpPct}%`;
 
     if (portraitImg) {
-      portraitImg.src = '/avatars/cunmin18-hacked.png';
+      portraitImg.src = withBase('/avatars/cunmin18-hacked.png');
       window.clearTimeout(hackTimer);
       hackTimer = window.setTimeout(() => {
-        portraitImg.src = '/avatars/cunmin18.png';
+        portraitImg.src = withBase('/avatars/cunmin18.png');
       }, 260);
     }
 
@@ -253,7 +254,7 @@ export function mountCunMin18View(container: HTMLElement): () => void {
       const item = MC_HOTBAR[slotIdx];
       if (item?.href) {
         const link = document.createElement('a');
-        link.href = item.href;
+        link.href = withBase(item.href);
         link.setAttribute('data-link', '');
         link.style.display = 'none';
         container.appendChild(link);

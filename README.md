@@ -29,3 +29,10 @@ npm run dev
 npm run typecheck
 npm run build
 ```
+
+## GitHub Pages 自动部署
+
+仓库已内置 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)：每次推送到 `main` 分支（或手动触发 `workflow_dispatch`）会自动执行类型检查、静态打包并部署至 **GitHub Pages**。
+
+- 默认自动适配项目子路径（`https://lynnhma.github.io/LynnH-Cube/me`）。
+- 绑定自定义域名（在仓库 `Settings -> Pages -> Custom domain` 填入 `lynnhma.xyz`）后重新触发一次 Action，即可自动切换为根路径（`https://lynnhma.xyz/me`）。

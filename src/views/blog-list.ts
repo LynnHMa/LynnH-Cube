@@ -2,6 +2,7 @@ import { getAllPosts, getCategories, type BlogPost } from '../content/loader';
 import { animateFlip } from '../motion/flip';
 import { animateHeightTransition, mountRowHighlight } from '../motion/engine';
 import { getCurrentIdentity, subscribeIdentity } from '../motion/identity';
+import { withBase } from '../utils/paths';
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
@@ -102,7 +103,7 @@ export function mountBlogListView(container: HTMLElement): () => void {
         (post, idx) => `
       <a
         class="blog-row"
-        href="/me/blog/${post.slug}"
+        href="${withBase(`/me/blog/${post.slug}`)}"
         data-link
         data-flip-id="${post.slug}"
       >

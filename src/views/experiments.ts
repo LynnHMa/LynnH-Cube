@@ -7,6 +7,7 @@ import {
   isIdentityUnlocked,
   subscribeIdentity,
 } from '../motion/identity';
+import { withBase } from '../utils/paths';
 
 function esc(s: string): string {
   return s
@@ -157,7 +158,7 @@ export function mountExperimentsView(container: HTMLElement): () => void {
               </div>
               ${
                 f.portalHref && f.portalText
-                  ? `<a class="xp-portal" href="${f.portalHref}" data-link>${esc(f.portalText)}</a>`
+                  ? `<a class="xp-portal" href="${withBase(f.portalHref)}" data-link>${esc(f.portalText)}</a>`
                   : ''
               }
             </div>
@@ -198,7 +199,7 @@ export function mountExperimentsView(container: HTMLElement): () => void {
         ? `<button type="button" class="xp-reset-btn" id="xpResetUnlockBtn">重置</button>`
         : '';
 
-    footEl.innerHTML = `<a href="/me" data-link>← HOME</a>${resetBtn}`;
+    footEl.innerHTML = `<a href="${withBase('/me')}" data-link>← HOME</a>${resetBtn}`;
   }
 
   function activate(id: IdentityFolderId): void {

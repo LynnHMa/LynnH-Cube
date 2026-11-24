@@ -10,6 +10,7 @@ import {
 import { renderClickCounter } from '../motion/counter';
 import { renderWordmark } from '../motion/wordmarks';
 import { SITE, SOCIAL_LINKS } from '../data/site';
+import { withBase } from '../utils/paths';
 
 export interface HeaderController {
   setActiveRoute(pathname: string): void;
@@ -34,7 +35,7 @@ export function renderHeader(host: HTMLElement): HeaderController {
         aria-label="切换身份彩蛋"
       >
         <img
-          src="/avatars/lynnhma.png"
+          src="${withBase('/avatars/lynnhma.png')}"
           alt=""
           class="brand-avatar"
           id="brandAvatar"
@@ -48,9 +49,9 @@ export function renderHeader(host: HTMLElement): HeaderController {
       <div class="kiss-nav-group">
         <nav class="kiss-nav" id="kissNav" aria-label="页面">
           <span class="nav-underline-rail" id="navUnderlineRail" aria-hidden="true"></span>
-          <a class="kiss-nav-link" href="/me" data-link data-route="home">HOME</a>
-          <a class="kiss-nav-link" href="/me/experiments" data-link data-route="experiments">EXPERIMENTS</a>
-          <a class="kiss-nav-link" href="/me/blog/" data-link data-route="blog">BLOG</a>
+          <a class="kiss-nav-link" href="${withBase('/me')}" data-link data-route="home">HOME</a>
+          <a class="kiss-nav-link" href="${withBase('/me/experiments')}" data-link data-route="experiments">EXPERIMENTS</a>
+          <a class="kiss-nav-link" href="${withBase('/me/blog/')}" data-link data-route="blog">BLOG</a>
         </nav>
 
         <button
@@ -88,7 +89,7 @@ export function renderHeader(host: HTMLElement): HeaderController {
     if (brandAvatar) {
       brandAvatar.classList.toggle('is-pixel', id === 'NurlMe');
       if (state?.glitchLevel === 'heavy' && id === 'CunMin18') {
-        brandAvatar.src = '/avatars/cunmin18-hacked.png';
+        brandAvatar.src = withBase('/avatars/cunmin18-hacked.png');
         window.setTimeout(() => {
           if (getCurrentIdentity() === 'CunMin18') {
             brandAvatar.src = meta.avatar;
@@ -101,7 +102,7 @@ export function renderHeader(host: HTMLElement): HeaderController {
 
     const favicon = document.querySelector<HTMLLinkElement>('#siteFavicon');
     if (favicon) {
-      favicon.href = id === 'LynnHMa' || id === 'LynnH' ? '/favicon.png' : meta.avatar;
+      favicon.href = id === 'LynnHMa' || id === 'LynnH' ? withBase('/favicon.png') : meta.avatar;
     }
   };
 
