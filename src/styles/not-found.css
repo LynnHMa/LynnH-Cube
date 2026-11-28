@@ -1,0 +1,241 @@
+/* /404 — Per-Identity Unobserved Coordinate Page (Zero Gradients, Zero Backdrop-Filter) */
+
+.nf-shell {
+  padding: 28px 0 42px;
+  display: flex;
+  justify-content: center;
+}
+
+.nf-card {
+  width: min(680px, 100%);
+  background: var(--nf-bg, #ffffff);
+  color: var(--nf-ink, #141c2b);
+  border: 3px solid var(--nf-border, #141c2b);
+  border-radius: var(--nf-radius, 0px);
+  box-shadow: 9px 9px 0 var(--nf-shadow, #6fb6f5);
+  overflow: hidden;
+}
+
+.nf-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 20px;
+  background: var(--nf-top-bg, #141c2b);
+  color: var(--nf-top-ink, #ffffff);
+  border-bottom: 3px solid var(--nf-border, #141c2b);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.nf-tag {
+  color: var(--nf-accent, #f18793);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.nf-path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.nf-body {
+  padding: 34px 32px 32px;
+}
+
+.nf-num {
+  font-family: var(--font-mono);
+  font-size: clamp(64px, 14vw, 104px);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  color: var(--nf-num-ink, #141c2b);
+  text-shadow: 5px 5px 0 var(--nf-accent, #6fb6f5);
+  margin-bottom: 14px;
+}
+
+.nf-title {
+  margin: 0 0 10px;
+  font-size: clamp(22px, 3.6vw, 30px);
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.nf-desc {
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--nf-sub, #475569);
+}
+
+.nf-code {
+  margin: 0 0 26px;
+  padding: 12px 16px;
+  background: var(--nf-code-bg, #f1f5f9);
+  border: 2px solid var(--nf-border, #141c2b);
+  border-left: 5px solid var(--nf-accent, #6fb6f5);
+  color: var(--nf-code-ink, #0f172a);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  overflow-x: auto;
+}
+
+.nf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.nf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border: 2.5px solid var(--nf-border, #141c2b);
+  background: var(--nf-btn-bg, #ffffff);
+  color: var(--nf-ink, #141c2b);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 4px 4px 0 var(--nf-border, #141c2b);
+  transition: transform 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.nf-btn:hover {
+  transform: translate(-2px, -2px);
+}
+
+.nf-btn.is-primary {
+  background: var(--nf-primary-bg, #6fb6f5);
+  color: var(--nf-primary-ink, #0f172a);
+}
+
+/* ---- Persona 1: LynnHMa (Notebook Grid + Coral/Sky) ---- */
+.nf-shell[data-nf-persona='lynnhma'] .nf-card {
+  --nf-bg: #ffffff;
+  --nf-ink: #141c2b;
+  --nf-sub: #475569;
+  --nf-border: #141c2b;
+  --nf-shadow: #f18793;
+  --nf-top-bg: #141c2b;
+  --nf-top-ink: #ffffff;
+  --nf-accent: #f18793;
+  --nf-num-ink: #141c2b;
+  --nf-code-bg: #f4f8fd;
+  --nf-code-ink: #141c2b;
+  --nf-btn-bg: #ffffff;
+  --nf-primary-bg: #f18793;
+  --nf-primary-ink: #141c2b;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='M20 0H0V20' fill='none' stroke='%23E2ECF7' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 20px 20px;
+}
+
+/* ---- Persona 2: LynnH (Blueprint Cobalt Drafting Sheet) ---- */
+.nf-shell[data-nf-persona='lynnh'] .nf-card {
+  --nf-bg: #f8fbff;
+  --nf-ink: #0f172a;
+  --nf-sub: #334155;
+  --nf-border: #0f172a;
+  --nf-shadow: #2f6bff;
+  --nf-top-bg: #0f172a;
+  --nf-top-ink: #ffffff;
+  --nf-accent: #2f6bff;
+  --nf-num-ink: #0f172a;
+  --nf-code-bg: #ebf1fc;
+  --nf-code-ink: #1d45b8;
+  --nf-btn-bg: #ffffff;
+  --nf-primary-bg: #2f6bff;
+  --nf-primary-ink: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M24 0H0V24' fill='none' stroke='%23DBE6FC' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 24px 24px;
+}
+
+/* ---- Persona 3: NurlMe (Deep Sapphire Telemetry Terminal) ---- */
+.nf-shell[data-nf-persona='nurlme'] .nf-card {
+  --nf-bg: #0b1833;
+  --nf-ink: #ecf4ff;
+  --nf-sub: #a3bee3;
+  --nf-border: #2563eb;
+  --nf-shadow: #1d4ed8;
+  --nf-radius: 6px;
+  --nf-top-bg: #0c1f42;
+  --nf-top-ink: #93c5fd;
+  --nf-accent: #38bdf8;
+  --nf-num-ink: #ecf4ff;
+  --nf-code-bg: #061024;
+  --nf-code-ink: #7dd3fc;
+  --nf-btn-bg: #102a5c;
+  --nf-primary-bg: #2563eb;
+  --nf-primary-ink: #ffffff;
+}
+
+.nf-shell[data-nf-persona='nurlme'] .nf-btn {
+  border-radius: 4px;
+}
+
+/* ---- Persona 4: CunMin18 (Minecraft Chest Frame + Emerald) ---- */
+.nf-shell[data-nf-persona='cunmin18'] .nf-card {
+  --nf-bg: #c6c6c6;
+  --nf-ink: #1f1a14;
+  --nf-sub: #3a2f22;
+  --nf-border: #1b1b1b;
+  --nf-shadow: #1b1b1b;
+  --nf-top-bg: #8b8b8b;
+  --nf-top-ink: #ffffff;
+  --nf-accent: #55ff55;
+  --nf-num-ink: #1f1a14;
+  --nf-code-bg: #12051c;
+  --nf-code-ink: #55ff55;
+  --nf-btn-bg: #d9d9d9;
+  --nf-primary-bg: #4ca846;
+  --nf-primary-ink: #ffffff;
+  box-shadow: inset 3px 3px 0 #ffffff, inset -3px -3px 0 #555555, 8px 8px 0 #1b1b1b;
+}
+
+.nf-shell[data-nf-persona='cunmin18'] .nf-num {
+  text-shadow: 4px 4px 0 #4ca846;
+}
+
+.nf-shell[data-nf-persona='cunmin18'] .nf-code {
+  border-color: #5000ff;
+  border-left-color: #55ff55;
+}
+
+.nf-shell[data-nf-persona='cunmin18'] .nf-btn.is-primary {
+  box-shadow: inset 2px 2px 0 #84e07c, inset -2px -2px 0 #266122, 4px 4px 0 #1b1b1b;
+  text-shadow: 1px 1px 0 #1b1b1b;
+}
+
+@media (max-width: 640px) {
+  .nf-shell {
+    padding: 14px 0 28px;
+  }
+
+  .nf-card {
+    box-shadow: 5px 5px 0 var(--nf-shadow, #6fb6f5);
+  }
+
+  .nf-topbar {
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .nf-body {
+    padding: 24px 18px 24px;
+  }
+
+  .nf-actions {
+    flex-direction: column;
+  }
+
+  .nf-btn {
+    justify-content: center;
+  }
+}

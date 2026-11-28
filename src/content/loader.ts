@@ -13,6 +13,7 @@ import yaml from 'highlight.js/lib/languages/yaml';
 import cpp from 'highlight.js/lib/languages/cpp';
 import plaintext from 'highlight.js/lib/languages/plaintext';
 import type { IdentityFolderId } from '../data/site';
+import { withBase } from '../utils/paths';
 
 hljs.registerLanguage('typescript', typescript);
 hljs.registerLanguage('ts', typescript);
@@ -156,7 +157,62 @@ function slugifyHeading(text: string, used: Map<string, number>): string {
   return count === 0 ? base : `${base}-${count}`;
 }
 
-function renderMarkdown(md: string): { html: string; headings: TocHeading[] } {
+const LOCAL_CONTENT_IMAGES = import.meta.glob(
+  './**/*.{png,jpg,jpeg,webp,gif,svg,avif,PNG,JPG,JPEG,WEBP,GIF,SVG,AVIF}',
+  {
+    query: '?url',
+    import: 'default',
+    eager: true,
+  }
+) as Record<string, string>;
+
+function resolveMarkdownImageSrc(rawHref: string, mdFilePath: string): string {
+  const trimmed = rawHref.trim();
+  if (!trimmed) return '';
+  if (/^(?:https?:)?\/\//i.test(trimmed) || /^data:image\//i.test(trimmed)) {
+    return trimmed;
+  }
+
+  const [pathOnly, suffix = ''] = trimmed.split(/(?=[?#])/);
+  let decodedPath = pathOnly;
+  try {
+    decodedPath = decodeURIComponent(pathOnly);
+  } catch {
+    decodedPath = pathOnly;
+  }
+
+  if (decodedPath.startsWith('/')) {
+    return withBase(decodedPath) + suffix;
+  }
+
+  const baseSegments = mdFilePath.replaceAll('\\', '/').replace(/^\.\//, '').split('/');
+  baseSegments.pop();
+
+  for (const part of decodedPath.replaceAll('\\', '/').split('/')) {
+    if (!part || part === '.') continue;
+    if (part === '..') {
+      baseSegments.pop();
+    } else {
+      baseSegments.push(part);
+    }
+  }
+
+  const normalizedRel = `./${baseSegments.join('/')}`;
+  const bundledUrl = LOCAL_CONTENT_IMAGES[normalizedRel];
+  if (bundledUrl) {
+    return bundledUrl + suffix;
+  }
+
+  const joined = baseSegments.join('/');
+  const publicIdx = joined.lastIndexOf('public/');
+  if (publicIdx !== -1) {
+    return withBase(`/${joined.slice(publicIdx + 'public/'.length)}`) + suffix;
+  }
+
+  return trimmed;
+}
+
+function renderMarkdown(md: string, mdFilePath = ''): { html: string; headings: TocHeading[] } {
   const headings: TocHeading[] = [];
   const usedIds = new Map<string, number>();
 
@@ -189,13 +245,19 @@ function renderMarkdown(md: string): { html: string; headings: TocHeading[] } {
           `</div>\n`
         );
       },
+      image({ href, title, text }: Tokens.Image): string {
+        const resolved = resolveMarkdownImageSrc(href ?? '', mdFilePath);
+        if (!resolved) return '';
+        const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
+        return `<img class="md-img" src="${escapeHtml(resolved)}" alt="${escapeHtml(text ?? '')}"${titleAttr} loading="lazy" decoding="async" />`;
+      },
     },
   });
 
   const rawHtml = instance.parse(md) as string;
   const cleanHtml = DOMPurify.sanitize(rawHtml, {
     ADD_TAGS: ['button'],
-    ADD_ATTR: ['id', 'class', 'type', 'data-code'],
+    ADD_ATTR: ['id', 'class', 'type', 'data-code', 'loading', 'decoding'],
   });
 
   return { html: cleanHtml, headings };
@@ -211,7 +273,7 @@ function filePathToSlug(filePath: string): string {
   return filename.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '');
 }
 
-const rawModules = import.meta.glob('./posts/*.md', {
+const rawModules = import.meta.glob('./posts/**/*.md', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -220,7 +282,7 @@ const rawModules = import.meta.glob('./posts/*.md', {
 const ALL_POSTS: BlogPost[] = Object.entries(rawModules)
   .map(([path, raw]) => {
     const parsed = parseFrontmatter(raw);
-    const { html, headings } = renderMarkdown(parsed.body);
+    const { html, headings } = renderMarkdown(parsed.body, path);
     return {
       slug: filePathToSlug(path),
       title: parsed.title,
@@ -272,12 +334,23 @@ export function getTags(): string[] {
 }
 
 /* ============================================================================
-   EXPERIMENTS Markdown Loader (src/content/experiments/*.md)
+   EXPERIMENTS Markdown Loader (src/content/experiments/{lynnh,nurlme,cunmin18}/*.md)
    ============================================================================ */
+
+/** Per-log custom reader skin (row hover FX + opened sheet theme). */
+export type ExperimentSkin = 'matrix' | 'nurl' | 'block';
+
+const EXPERIMENT_SKINS: readonly ExperimentSkin[] = ['matrix', 'nurl', 'block'];
+
+function resolveExperimentSkin(raw: string): ExperimentSkin | undefined {
+  const token = raw.trim().toLowerCase() as ExperimentSkin;
+  return EXPERIMENT_SKINS.includes(token) ? token : undefined;
+}
 
 export interface ExperimentDoc {
   id: string;
   folder: IdentityFolderId;
+  skin?: ExperimentSkin;
   order: number;
   code: string;
   title: string;
@@ -288,7 +361,10 @@ export interface ExperimentDoc {
   tags: string[];
   icon: string;
   link?: string;
+  portalHref?: string;
+  portalLabel?: string;
   html: string;
+  headings: TocHeading[];
 }
 
 export interface ExperimentFolderData {
@@ -304,44 +380,57 @@ const FOLDER_META: Array<Omit<ExperimentFolderData, 'items'>> = [
   {
     id: 'LynnH',
     label: 'LynnH',
-    subtitle: '正在维护或暂停的工具与半成品代码',
+    subtitle: '想了解一下我捣鼓的小玩意吗？',
   },
   {
     id: 'NurlMe',
     label: 'NurlMe',
-    subtitle: '2021–2025 期间的魔改、改版与旧个人页',
+    subtitle: '我运营的第一个账号，最有价值的实验品，对我意义非凡。',
     portalHref: '/nurlme',
-    portalText: '进入 /nurlme 旧站完整归档 →',
+    portalText: '进入 NurlMe 的归档主页 →',
   },
   {
     id: 'CunMin18',
     label: 'CunMin18',
-    subtitle: '以绿袍村民身份折腾过的 Minecraft 模组、联机服与视频',
+    subtitle: '我运营的第二个账号，可惜我对该实验品失去兴趣了。',
     portalHref: '/cunmin18',
-    portalText: '进入 /cunmin18 方块官网 →',
+    portalText: '进入 CunMin18 的主页 →',
   },
 ];
 
-const rawExperimentModules = import.meta.glob('./experiments/*.md', {
+const rawExperimentModules = import.meta.glob('./experiments/**/*.md', {
   query: '?raw',
   import: 'default',
   eager: true,
 }) as Record<string, string>;
 
+function resolveExperimentFolder(path: string, explicitFolder: string): IdentityFolderId {
+  const token = explicitFolder.trim().toLowerCase();
+  if (token === 'nurlme') return 'NurlMe';
+  if (token === 'cunmin18') return 'CunMin18';
+  if (token === 'lynnh') return 'LynnH';
+
+  const normalized = path.replaceAll('\\', '/').toLowerCase();
+  if (normalized.includes('/nurlme/')) return 'NurlMe';
+  if (normalized.includes('/cunmin18/')) return 'CunMin18';
+  return 'LynnH';
+}
+
 const ALL_EXPERIMENTS: ExperimentDoc[] = Object.entries(rawExperimentModules)
   .map(([path, raw]) => {
     const { meta, body } = parseRawFrontmatter(raw);
-    const { html } = renderMarkdown(body);
-    const folderRaw = strMeta(meta, 'folder', 'LynnH');
-    const folder: IdentityFolderId =
-      folderRaw === 'NurlMe' || folderRaw === 'CunMin18' ? folderRaw : 'LynnH';
+    const { html, headings } = renderMarkdown(body, path);
+    const folder = resolveExperimentFolder(path, strMeta(meta, 'folder', ''));
     const orderNum = Number(strMeta(meta, 'order', '99'));
     const fallbackSlug = (path.split('/').pop() ?? path).replace(/\.md$/, '');
     const link = strMeta(meta, 'link', '');
+    const portal = strMeta(meta, 'portal', '');
+    const portalLabel = strMeta(meta, 'portalLabel', '');
 
     return {
       id: strMeta(meta, 'id', fallbackSlug),
       folder,
+      skin: resolveExperimentSkin(strMeta(meta, 'skin', '')),
       order: Number.isFinite(orderNum) ? orderNum : 99,
       code: strMeta(meta, 'code', 'LOG'),
       title: strMeta(meta, 'title', fallbackSlug),
@@ -352,7 +441,10 @@ const ALL_EXPERIMENTS: ExperimentDoc[] = Object.entries(rawExperimentModules)
       tags: listMeta(meta, 'tags'),
       icon: strMeta(meta, 'icon', ''),
       link: link || undefined,
+      portalHref: portal || undefined,
+      portalLabel: portalLabel || undefined,
       html,
+      headings,
     };
   })
   .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));

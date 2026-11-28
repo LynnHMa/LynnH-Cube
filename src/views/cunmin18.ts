@@ -1,4 +1,9 @@
-import { MC_HOTBAR, MC_TRADES, VILLAGER_LINES } from '../data/cunmin18';
+import {
+  MC_HOTBAR,
+  MC_TRADES,
+  VILLAGER_LINES,
+  type McTradeItem,
+} from '../data/cunmin18';
 import { isMotionAllowed, SILKY_EASE, SPRING_EASE } from '../motion/engine';
 import { renderWordmark } from '../motion/wordmarks';
 import { withBase } from '../utils/paths';
@@ -16,17 +21,12 @@ export function mountCunMin18View(container: HTMLElement): () => void {
     <div class="mc-bg" aria-hidden="true"></div>
     <div class="mc-world">
       <div class="mc-stage">
-        <header class="mc-topbar">
-          <a class="mc-stone-btn" href="${withBase('/me')}" data-link>← 返回 /me</a>
-          <a class="mc-stone-btn" href="${withBase('/nurlme')}" data-link>/nurlme ↗</a>
-        </header>
-
         <!-- Dimension-Mirrored Centered Minecraft Hub -->
         <section class="mc-dim-hub" id="mcDimHub">
-          <button type="button" class="mc-hub-avatar" id="mcPortraitBtn" aria-label="村民拾八头像">
+          <button type="button" class="mc-hub-avatar" id="mcPortraitBtn" aria-label="头像">
             <img
               src="${withBase('/avatars/cunmin18.png')}"
-              alt="村民拾八头像"
+              alt="头像"
               class="mc-portrait-img"
               id="mcPortraitImg"
               width="86"
@@ -51,7 +51,7 @@ export function mountCunMin18View(container: HTMLElement): () => void {
             <button type="button" class="mc-nav-btn" data-mc-open="profile">村民档案</button>
             <button type="button" class="mc-nav-btn" data-mc-open="trades">交易与作品</button>
             <button type="button" class="mc-nav-btn" data-mc-open="hotbar">快捷栏装备</button>
-            <a class="mc-nav-btn is-exit" href="${withBase('/me')}" data-link>/me 主页</a>
+            <a class="mc-nav-btn is-exit" href="${withBase('/me')}" data-link>返回</a>
           </nav>
         </section>
 
@@ -67,7 +67,7 @@ export function mountCunMin18View(container: HTMLElement): () => void {
         </div>
 
         <footer class="mc-footer">
-          <span>CunMin18 // 绿袍傻子村民归档 · 方块风中心节点</span>
+          <span>CunMin18</span>
         </footer>
       </div>
 
@@ -97,10 +97,27 @@ export function mountCunMin18View(container: HTMLElement): () => void {
         </div>
         <div class="mc-tooltip">
           <div class="mc-tooltip-title">村民拾八 (CunMin18)</div>
-          <p>身份：披着绿袍傻子村民皮肤的 Minecraft 玩家，以前开过 FreeCore 互通服，也拍过几期 VillagerMind 与红石整活视频。</p>
-          <p>现状：服务器已关服修整，相关服务端插件与 Redis 同步笔记收进博客和 EXPERIMENTS 档案。</p>
+          <p>你好呀，我是村民拾八，一名生活在Minecraft村庄的普通村民，喜欢记录我与邻居的日常~</p>
         </div>
       </div>
+    `;
+  }
+
+  function renderTradeTooltip(trade: McTradeItem): string {
+    return `
+      <div class="mc-tooltip-title">${trade.title}</div>
+      ${trade.meta ? `<div class="mc-tooltip-meta">${trade.meta}</div>` : ''}
+      ${trade.lore.map((line) => `<p>${line}</p>`).join('')}
+      ${
+        trade.links?.length
+          ? `<div class="mc-tooltip-links">${trade.links
+              .map(
+                (item) =>
+                  `<a href="${item.url}" target="_blank" rel="noopener noreferrer">${item.label} ↗</a>`
+              )
+              .join('')}</div>`
+          : ''
+      }
     `;
   }
 
@@ -120,13 +137,7 @@ export function mountCunMin18View(container: HTMLElement): () => void {
         </div>
 
         <div class="mc-tooltip" id="mcTooltip">
-          <div class="mc-tooltip-title">${activeTrade.title}</div>
-          ${activeTrade.lore.map((line) => `<p>${line}</p>`).join('')}
-          ${
-            activeTrade.link
-              ? `<a href="${activeTrade.link}" target="_blank" rel="noopener noreferrer">打开仓库 / 主页 ↗</a>`
-              : ''
-          }
+          ${renderTradeTooltip(activeTrade)}
         </div>
       </div>
     `;
@@ -243,7 +254,18 @@ export function mountCunMin18View(container: HTMLElement): () => void {
       tradeIdx = Number(tradeBtn.dataset.trade ?? 0);
       xpPct = Math.min(100, xpPct + 10);
       if (xpFill) xpFill.style.width = `${xpPct}%`;
-      modalBody.innerHTML = renderTradesModal();
+
+      modalBody.querySelectorAll<HTMLButtonElement>('.mc-trade-row').forEach((row) => {
+        row.classList.toggle('is-selected', Number(row.dataset.trade) === tradeIdx);
+      });
+
+      const tooltipEl = modalBody.querySelector<HTMLElement>('#mcTooltip');
+      const activeTrade = MC_TRADES[tradeIdx] ?? MC_TRADES[0];
+      if (tooltipEl) {
+        tooltipEl.innerHTML = renderTradeTooltip(activeTrade);
+      } else {
+        modalBody.innerHTML = renderTradesModal();
+      }
       return;
     }
 

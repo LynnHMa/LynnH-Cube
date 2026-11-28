@@ -1,6 +1,7 @@
 import { getAdjacentPosts, getPostBySlug } from '../content/loader';
 import { moveVerticalRail, springAnimate } from '../motion/engine';
 import { getCurrentIdentity, subscribeIdentity } from '../motion/identity';
+import { bindImageLightbox } from '../motion/lightbox';
 import { withBase } from '../utils/paths';
 
 export function mountBlogPostView(container: HTMLElement, slug: string): () => void {
@@ -9,7 +10,7 @@ export function mountBlogPostView(container: HTMLElement, slug: string): () => v
     container.innerHTML = `
       <article class="notebook-sheet blog-sheet reader-shell">
         <div class="binder-holes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-        <a class="reader-back" href="${withBase('/me/blog/')}" data-link>← 返回博客列表</a>
+        <a class="reader-back" href="${withBase('/me/blog/')}" data-link>← 返回博客</a>
         <h1>没找到这篇文章</h1>
         <p class="reader-summary">可能链接有误，或者文章已经移走。</p>
       </article>
@@ -26,7 +27,7 @@ export function mountBlogPostView(container: HTMLElement, slug: string): () => v
 
     <div class="reader-shell">
       <div class="reader-topbar">
-        <a class="reader-back-pill" href="${withBase('/me/blog/')}" data-link>← 返回博客笔记</a>
+        <a class="reader-back-pill" href="${withBase('/me/blog/')}" data-link>← 返回博客</a>
         <span class="reader-cat-tab">${post.category}</span>
       </div>
 
@@ -185,10 +186,15 @@ export function mountBlogPostView(container: HTMLElement, slug: string): () => v
   };
   syncBlogPersona();
   const offIdentity = subscribeIdentity(syncBlogPersona);
+  const offLightbox = bindImageLightbox(container.querySelector<HTMLElement>('#postProse'), {
+    selector: 'img',
+    getTheme: () => getCurrentIdentity().toLowerCase(),
+  });
 
   return () => {
     delete document.body.dataset.blogPersona;
     offIdentity();
+    offLightbox();
     if (scrollRaf) cancelAnimationFrame(scrollRaf);
     window.removeEventListener('scroll', onScroll);
     copyButtons.forEach((b) => b.removeEventListener('click', onCopyClick));

@@ -29,7 +29,7 @@ export function mountNurlMeView(container: HTMLElement): () => void {
   container.innerHTML = `
     <div class="dim-bg" aria-hidden="true"></div>
     <div class="dim-wrapper" id="dimWrapper">
-      <a class="dim-back-pill" href="${withBase('/me')}" data-link>← 返回 /me</a>
+      <a class="dim-back-pill" href="${withBase('/me')}" data-link>← 返回</a>
 
       <!-- Centered HTML5 UP Dimension Hub -->
       <header class="dim-header" id="dimHeader">

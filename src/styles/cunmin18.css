@@ -252,6 +252,7 @@ body[data-realm='cunmin18'] {
 
 .mc-trade-grid {
   grid-template-columns: 1fr 1fr;
+  align-items: start;
 }
 
 .mc-portrait-box {
@@ -279,6 +280,9 @@ body[data-realm='cunmin18'] {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .mc-trade-row {
@@ -331,9 +335,25 @@ body[data-realm='cunmin18'] {
   margin-bottom: 6px;
 }
 
+.mc-tooltip-meta {
+  color: #ffdd55;
+  font-size: 11.5px;
+  margin-bottom: 10px;
+  opacity: 0.92;
+}
+
 .mc-tooltip p {
   margin: 0 0 8px;
   color: #cccccc;
+}
+
+.mc-tooltip-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #5000ff;
 }
 
 .mc-tooltip a {
@@ -448,6 +468,14 @@ body[data-realm='cunmin18'] {
   .mc-profile-grid,
   .mc-trade-grid {
     grid-template-columns: 1fr;
+  }
+
+  .mc-window {
+    padding: 14px;
+  }
+
+  .mc-trade-list {
+    max-height: 190px;
   }
 
   .mc-hotbar {

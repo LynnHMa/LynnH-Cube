@@ -22,6 +22,7 @@ body {
   background-color: var(--desk);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M64 0H0V64' fill='none' stroke='%23DCE9F7' stroke-width='1'/%3E%3Cpath d='M30 32h4M32 30v4' stroke='%23B9D8F7' stroke-width='1.5' stroke-linecap='square'/%3E%3Ccircle cx='64' cy='64' r='1.5' fill='%23F5C7CE'/%3E%3C/svg%3E");
   background-size: 64px 64px;
+  transition: background-color 360ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
 }
 
 ::selection {
@@ -51,12 +52,12 @@ input {
   margin: 0 auto;
 }
 
-/* Cool Snow-White Ruled Notebook Sheet ONLY around reading/content areas */
+/* Cool Snow-White Graph/Grid Notebook Sheet ONLY around reading/content areas */
 .notebook-sheet {
   position: relative;
   background-color: var(--sheet);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cline x1='0' y1='31.5' x2='32' y2='31.5' stroke='%23E3EEF9' stroke-width='1'/%3E%3C/svg%3E");
-  background-size: var(--rule-step) var(--rule-step);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M0 15.5H16M15.5 0V16' fill='none' stroke='%23DFECF9' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: calc(var(--rule-step) / 2) calc(var(--rule-step) / 2);
   background-position: 0 0;
   border: 1px solid var(--sheet-border);
   border-radius: 4px;
@@ -381,6 +382,72 @@ input {
   opacity: 0.65;
 }
 
+.header-icon-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.invert-icon-btn[aria-pressed='false'] {
+  opacity: 0.85;
+  color: var(--ink-sub);
+}
+
+.invert-icon-btn[aria-pressed='true'],
+.invert-icon-btn.is-active {
+  color: #d97706;
+  background: rgba(245, 158, 11, 0.16);
+  opacity: 1;
+  transform: rotate(180deg);
+}
+
+html.is-flip-animating,
+html.is-flip-animating body {
+  overflow: hidden;
+}
+
+html.is-flip-animating #app {
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+body.is-upside-down #app {
+  min-height: calc(100vh + 180px);
+  justify-content: space-between;
+  transform: rotate(180deg);
+  transform-origin: 50% 50%;
+}
+
+.invert-bump-hud {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 950;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  padding-bottom: 10px;
+  border-bottom: 3px solid #f59e0b;
+}
+
+.invert-hud-badge {
+  background: #0c1017;
+  color: #f8fafc;
+  border: 2px solid #f59e0b;
+  padding: 5px 14px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  box-shadow: 4px 4px 0 #05070b;
+}
+
+.invert-bump-hud.is-breached .invert-hud-badge {
+  background: #f59e0b;
+  color: #0c1017;
+}
+
 main.canvas-wrap {
   flex: 1;
   padding: 8px 0 44px;
@@ -508,4 +575,497 @@ html.motion-disabled *::after {
   .kiss-nav {
     gap: 14px;
   }
+}
+
+/* ============================================================================
+   Shared Image Viewer / Lightbox (Flat, crisp borders, GPU transform only)
+   ============================================================================ */
+.prose img,
+.xlog-body img {
+  cursor: zoom-in;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+.prose img:hover,
+.xlog-body img:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 980;
+  background: rgba(9, 14, 24, 0.92);
+  color: #f4f8ff;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lightbox-backdrop[hidden] {
+  display: none;
+}
+
+.lightbox-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  background: #101726;
+  border-bottom: 2px solid #26344d;
+  flex-shrink: 0;
+}
+
+.lightbox-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.lightbox-count {
+  padding: 2px 8px;
+  border: 1.5px solid #56a8f5;
+  background: #172844;
+  color: #93c5fd;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.lightbox-caption {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #dbeafe;
+  font-weight: 700;
+}
+
+.lightbox-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lightbox-sep {
+  width: 1px;
+  height: 18px;
+  background: #2b3b57;
+  margin: 0 2px;
+}
+
+.lightbox-btn {
+  height: 32px;
+  padding: 0 10px;
+  border: 1.5px solid #354766;
+  background: #182338;
+  color: #e2ecf8;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.lightbox-btn:hover,
+.lightbox-btn:focus-visible {
+  background: #243452;
+  border-color: #6fb6f5;
+  color: #ffffff;
+  outline: none;
+}
+
+.lightbox-btn[hidden] {
+  display: none;
+}
+
+.lightbox-zoom-readout {
+  min-width: 54px;
+}
+
+.lightbox-btn.is-download {
+  border-color: #38bdf8;
+  background: #143661;
+  color: #e0f2fe;
+}
+
+.lightbox-btn.is-download:hover,
+.lightbox-btn.is-download:focus-visible {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #09152b;
+}
+
+.lightbox-btn.is-close {
+  border-color: #f25c5c;
+  background: #421720;
+  color: #ffd7dc;
+}
+
+.lightbox-btn.is-close:hover,
+.lightbox-btn.is-close:focus-visible {
+  background: #f25c5c;
+  color: #ffffff;
+}
+
+.lightbox-stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.lightbox-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.lightbox-img {
+  max-width: min(88vw, 1280px);
+  max-height: min(84vh, 900px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: 2px solid #2b3b57;
+  box-shadow: 6px 6px 0 #05080f;
+  background: #0d1320;
+  transform-origin: center center;
+  will-change: transform;
+  pointer-events: auto;
+}
+
+@media (max-width: 640px) {
+  .lightbox-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+  }
+
+  .lightbox-actions {
+    justify-content: flex-end;
+  }
+
+  .lightbox-sep {
+    display: none;
+  }
+}
+
+/* ---- Theme: LynnHMa (Snow-White Notebook + Red/Blue Stationery) ---- */
+.lightbox-backdrop[data-theme='lynnhma'] {
+  background: rgba(20, 28, 43, 0.86);
+}
+
+.lightbox-backdrop[data-theme='lynnhma'] .lightbox-bar {
+  background: #fcfdfe;
+  color: #141c2b;
+  border-bottom: 2px solid #141c2b;
+}
+
+.lightbox-backdrop[data-theme='lynnhma'] .lightbox-count {
+  background: #e5f2fd;
+  border-color: #141c2b;
+  color: #1c5385;
+}
+
+.lightbox-backdrop[data-theme='lynnhma'] .lightbox-caption {
+  color: #141c2b;
+}
+
+.lightbox-backdrop[data-theme='lynnhma'] .lightbox-sep {
+  background: #c8dcf0;
+}
+
+.lightbox-backdrop[data-theme='lynnhma'] .lightbox-btn {
+  background: #ffffff;
+  border-color: #141c2b;
+  color: #141c2b;
+  box-shadow: 2px 2px 0 #141c2b;
+}
+
+.lightbox-backdrop[data-theme='lynnhma'] .lightbox-btn:hover,
+.lightbox-backdrop[data-theme='lynnhma'] .lightbox-btn:focus-visible {
+  background: #e5f2fd;
+  border-color: #1c5385;
+  color: #1c5385;
+}
+
+.lightbox-backdrop[data-theme='lynnhma'] .lightbox-btn.is-download {
+  background: #56a8f5;
+  color: #141c2b;
+}
+
+.lightbox-backdrop[data-theme='lynnhma'] .lightbox-btn.is-download:hover,
+.lightbox-backdrop[data-theme='lynnhma'] .lightbox-btn.is-download:focus-visible {
+  background: #1c5385;
+  color: #ffffff;
+}
+
+.lightbox-backdrop[data-theme='lynnhma'] .lightbox-btn.is-close {
+  background: #fdebee;
+  color: #a23342;
+}
+
+.lightbox-backdrop[data-theme='lynnhma'] .lightbox-btn.is-close:hover,
+.lightbox-backdrop[data-theme='lynnhma'] .lightbox-btn.is-close:focus-visible {
+  background: #f25c5c;
+  color: #ffffff;
+}
+
+.lightbox-backdrop[data-theme='lynnhma'] .lightbox-img {
+  border: 2px solid #141c2b;
+  box-shadow: 6px 6px 0 #141c2b;
+  background: #fcfdfe;
+}
+
+/* ---- Theme: LynnH (Blueprint Engineering Sheet) ---- */
+.lightbox-backdrop[data-theme='lynnh'] {
+  background: rgba(12, 20, 36, 0.88);
+}
+
+.lightbox-backdrop[data-theme='lynnh'] .lightbox-bar {
+  background: #141c2b;
+  color: #ffffff;
+  border-bottom: 3px solid #2563eb;
+}
+
+.lightbox-backdrop[data-theme='lynnh'] .lightbox-count {
+  background: #dbeafe;
+  border-color: #6fb6f5;
+  color: #1e40af;
+}
+
+.lightbox-backdrop[data-theme='lynnh'] .lightbox-caption {
+  color: #f8fbff;
+}
+
+.lightbox-backdrop[data-theme='lynnh'] .lightbox-btn {
+  background: #1b2840;
+  border-color: #6fb6f5;
+  color: #f8fbff;
+}
+
+.lightbox-backdrop[data-theme='lynnh'] .lightbox-btn:hover,
+.lightbox-backdrop[data-theme='lynnh'] .lightbox-btn:focus-visible {
+  background: #2563eb;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.lightbox-backdrop[data-theme='lynnh'] .lightbox-btn.is-download {
+  background: #2563eb;
+  border-color: #93c5fd;
+  color: #ffffff;
+}
+
+.lightbox-backdrop[data-theme='lynnh'] .lightbox-btn.is-download:hover,
+.lightbox-backdrop[data-theme='lynnh'] .lightbox-btn.is-download:focus-visible {
+  background: #6fb6f5;
+  color: #141c2b;
+}
+
+.lightbox-backdrop[data-theme='lynnh'] .lightbox-img {
+  border: 3px solid #141c2b;
+  box-shadow: 8px 8px 0 #2563eb;
+  background: #f8fbff;
+}
+
+/* ---- Theme: NurlMe (Deep-Sapphire Nocturnal CRT Archive) ---- */
+.lightbox-backdrop[data-theme='nurlme'] {
+  background: rgba(4, 10, 22, 0.94);
+}
+
+.lightbox-backdrop[data-theme='nurlme'] .lightbox-bar {
+  background: #0c1f42;
+  color: #e8f2ff;
+  border-bottom: 2px solid #2563eb;
+}
+
+.lightbox-backdrop[data-theme='nurlme'] .lightbox-count {
+  background: #061024;
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+.lightbox-backdrop[data-theme='nurlme'] .lightbox-caption {
+  color: #93c5fd;
+}
+
+.lightbox-backdrop[data-theme='nurlme'] .lightbox-sep {
+  background: #2563eb;
+}
+
+.lightbox-backdrop[data-theme='nurlme'] .lightbox-btn {
+  background: #0f254f;
+  border-color: #2563eb;
+  color: #bae6fd;
+}
+
+.lightbox-backdrop[data-theme='nurlme'] .lightbox-btn:hover,
+.lightbox-backdrop[data-theme='nurlme'] .lightbox-btn:focus-visible {
+  background: #2563eb;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.lightbox-backdrop[data-theme='nurlme'] .lightbox-btn.is-download {
+  background: #1d4ed8;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.lightbox-backdrop[data-theme='nurlme'] .lightbox-btn.is-download:hover,
+.lightbox-backdrop[data-theme='nurlme'] .lightbox-btn.is-download:focus-visible {
+  background: #38bdf8;
+  color: #061024;
+}
+
+.lightbox-backdrop[data-theme='nurlme'] .lightbox-img {
+  border: 2px solid #2563eb;
+  box-shadow: 0 0 0 4px #0b1c3d, 8px 8px 0 #1d4ed8;
+  background: #061024;
+}
+
+/* ---- Theme: CunMin18 (Minecraft Chest UI + Book & Quill Parchment) ---- */
+.lightbox-backdrop[data-theme='cunmin18'] {
+  background: rgba(16, 14, 10, 0.9);
+  font-family: var(--font-mono), var(--font-sans);
+}
+
+.lightbox-backdrop[data-theme='cunmin18'] .lightbox-bar {
+  background: #8b8b8b;
+  color: #ffffff;
+  border-bottom: 3px solid #1b1b1b;
+  box-shadow: inset 0 2px 0 #c6c6c6, inset 0 -2px 0 #555555;
+  text-shadow: 1px 1px 0 #1b1b1b;
+}
+
+.lightbox-backdrop[data-theme='cunmin18'] .lightbox-count {
+  background: #12051c;
+  border: 1.5px solid #5000ff;
+  color: #55ff55;
+  text-shadow: none;
+}
+
+.lightbox-backdrop[data-theme='cunmin18'] .lightbox-caption {
+  color: #ffffff;
+}
+
+.lightbox-backdrop[data-theme='cunmin18'] .lightbox-sep {
+  background: #4b4b4b;
+}
+
+.lightbox-backdrop[data-theme='cunmin18'] .lightbox-btn {
+  background: #c6c6c6;
+  border: 2px solid #1b1b1b;
+  box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #555555;
+  color: #1f1a14;
+  text-shadow: none;
+}
+
+.lightbox-backdrop[data-theme='cunmin18'] .lightbox-btn:hover,
+.lightbox-backdrop[data-theme='cunmin18'] .lightbox-btn:focus-visible {
+  background: #d8d8d8;
+  border-color: #1b1b1b;
+  color: #1b1b1b;
+}
+
+.lightbox-backdrop[data-theme='cunmin18'] .lightbox-btn.is-download {
+  background: #4ca846;
+  border-color: #1b1b1b;
+  box-shadow: inset 2px 2px 0 #84e07c, inset -2px -2px 0 #266122;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #1b1b1b;
+}
+
+.lightbox-backdrop[data-theme='cunmin18'] .lightbox-btn.is-download:hover,
+.lightbox-backdrop[data-theme='cunmin18'] .lightbox-btn.is-download:focus-visible {
+  background: #5ec058;
+  color: #ffffff;
+}
+
+.lightbox-backdrop[data-theme='cunmin18'] .lightbox-btn.is-close {
+  background: #d9534f;
+  border-color: #1b1b1b;
+  box-shadow: inset 2px 2px 0 #f28b88, inset -2px -2px 0 #8c2825;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #1b1b1b;
+}
+
+.lightbox-backdrop[data-theme='cunmin18'] .lightbox-btn.is-close:hover,
+.lightbox-backdrop[data-theme='cunmin18'] .lightbox-btn.is-close:focus-visible {
+  background: #e3635f;
+  color: #ffffff;
+}
+
+.lightbox-backdrop[data-theme='cunmin18'] .lightbox-img {
+  border: 3px solid #4e3b24;
+  box-shadow: 0 0 0 4px #c6c6c6, 0 0 0 7px #1b1b1b, 10px 10px 0 #1b1b1b;
+  background: #f5ecd2;
+}
+
+/* ============================================================================
+   Slanted Solid Shutter Transition (/me <-> /me/experiments, zero gradients)
+   ============================================================================ */
+.lab-shutter {
+  position: fixed;
+  inset: 0;
+  z-index: 960;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lab-shutter-slab {
+  position: relative;
+  width: 136vw;
+  height: 100vh;
+  will-change: transform;
+}
+
+.lab-shutter.is-enter .lab-shutter-slab {
+  background: #0e1014;
+}
+
+.lab-shutter.is-exit .lab-shutter-slab {
+  background: #edf2f8;
+  border-right: 4px solid #141c2b;
+}
+
+.lab-shutter-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+}
+
+.lab-shutter.is-enter .lab-shutter-bar.is-blue {
+  left: 0;
+  background: #56a8f5;
+}
+
+.lab-shutter.is-enter .lab-shutter-bar.is-red {
+  left: 10px;
+  background: #f25c5c;
+}
+
+.lab-shutter.is-exit .lab-shutter-bar.is-blue {
+  right: 10px;
+  background: #56a8f5;
+}
+
+.lab-shutter.is-exit .lab-shutter-bar.is-red {
+  right: 0;
+  background: #f25c5c;
 }

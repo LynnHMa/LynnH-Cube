@@ -1,0 +1,643 @@
+/* /arch — Kinetic Architectural Monograph (Carbon + Vermilion + Blueprint Cyan, Zero Gradients/Blur) */
+
+body[data-realm='arch'] {
+  color-scheme: dark;
+  background-color: #080b10;
+  background-image: none;
+  color: #ece9e0;
+  font-family: var(--font-sans);
+}
+
+.arch-void {
+  --arch-bg: #080b10;
+  --arch-surface: #0d121b;
+  --arch-hair: #1e293b;
+  --arch-hair-strong: #334155;
+  --arch-vermilion: #ff4d2e;
+  --arch-cyan: #38bdf8;
+  --arch-bone: #ece9e0;
+  --arch-slate: #7c8ca4;
+
+  min-height: 100vh;
+  background-color: var(--arch-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M56 0H0V56' fill='none' stroke='%23121926' stroke-width='1'/%3E%3Cpath d='M26 28h4M28 26v4' stroke='%231e293b' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 56px 56px;
+  display: flex;
+  flex-direction: column;
+}
+
+.arch-breach-line {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--arch-vermilion);
+  transform-origin: left center;
+  z-index: 120;
+  pointer-events: none;
+}
+
+/* ---------- Horizon Bar ---------- */
+.arch-horizon-bar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: #080b10;
+  border-bottom: 1px solid var(--arch-hair);
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+}
+
+.arch-horizon-left,
+.arch-horizon-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.arch-coord-tag {
+  background: var(--arch-vermilion);
+  color: #080b10;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 9px;
+  letter-spacing: 0.05em;
+}
+
+.arch-coord-sub {
+  font-size: 11px;
+  color: var(--arch-slate);
+}
+
+.arch-telemetry-pill {
+  border: 1px solid var(--arch-hair-strong);
+  background: #06090e;
+  color: var(--arch-cyan);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 10px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.arch-telemetry-pill.is-idle {
+  color: var(--arch-slate);
+}
+
+.arch-return-btn {
+  border: 1px solid var(--arch-vermilion);
+  background: var(--arch-vermilion);
+  color: #080b10;
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 5px 13px;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.arch-return-btn:hover {
+  background: var(--arch-bone);
+  border-color: var(--arch-bone);
+}
+
+/* ---------- Full-Width Frameless Bands ---------- */
+.arch-monograph {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+  flex: 1;
+}
+
+.arch-band {
+  position: relative;
+  border-left: 1px solid var(--arch-hair);
+  border-right: 1px solid var(--arch-hair);
+  border-bottom: 1px solid var(--arch-hair);
+  padding: 36px 32px;
+  background: rgba(8, 11, 16, 0.72);
+}
+
+.arch-reg {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--arch-vermilion);
+  pointer-events: none;
+  user-select: none;
+}
+
+.arch-reg.tl { top: 8px; left: 10px; }
+.arch-reg.tr { top: 8px; right: 10px; }
+.arch-reg.bl { bottom: 8px; left: 10px; }
+.arch-reg.br { bottom: 8px; right: 10px; }
+
+/* ---------- Band 01: Asymmetric Hero + 3D Lattice ---------- */
+.arch-band-hero {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.arch-kicker {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--arch-cyan);
+  letter-spacing: 0.09em;
+  margin-bottom: 10px;
+}
+
+.arch-monumental {
+  margin: 0 0 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.02em;
+  font-family: "Arial Black", "Segoe UI Black", sans-serif;
+  font-weight: 900;
+  font-size: clamp(64px, 9.5vw, 128px);
+  line-height: 0.88;
+  letter-spacing: -0.05em;
+  color: var(--arch-bone);
+}
+
+.arch-letter-mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 4px;
+}
+
+.arch-letter-mask > span {
+  display: inline-block;
+}
+
+.arch-monumental-sub {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--arch-vermilion);
+  margin-left: 14px;
+}
+
+.arch-lead {
+  margin: 0 0 14px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--arch-vermilion);
+  line-height: 1.5;
+}
+
+.arch-bio p {
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  line-height: 1.78;
+  color: #cbd5e1;
+}
+
+.arch-commitments {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--arch-hair);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--arch-slate);
+}
+
+.arch-commitments li::before {
+  content: "// ";
+  color: var(--arch-cyan);
+  font-weight: 800;
+}
+
+/* Lattice Panel */
+.arch-lattice-wrap {
+  border: 1px solid var(--arch-hair-strong);
+  background: #06090e;
+}
+
+.arch-lattice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--arch-hair);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--arch-slate);
+}
+
+.arch-shape-switch {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.arch-chip-btn {
+  border: 1px solid var(--arch-hair-strong);
+  background: transparent;
+  color: var(--arch-slate);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.arch-chip-btn:hover {
+  border-color: var(--arch-cyan);
+  color: var(--arch-bone);
+}
+
+.arch-chip-btn.is-active {
+  background: var(--arch-cyan);
+  border-color: var(--arch-cyan);
+  color: #080b10;
+  font-weight: 900;
+}
+
+.arch-lattice-stage {
+  position: relative;
+  height: 360px;
+  cursor: crosshair;
+}
+
+.arch-lattice-stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.arch-lattice-hint {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--arch-slate);
+  pointer-events: none;
+}
+
+/* ---------- Band 02: Chaos ⇄ Arch Physics Simulator ---------- */
+.arch-band-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--arch-hair);
+  margin-bottom: 20px;
+}
+
+.arch-band-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.arch-sec-no {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--arch-vermilion);
+  line-height: 1;
+}
+
+.arch-band-title h2 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--arch-bone);
+}
+
+.arch-band-title p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--arch-slate);
+}
+
+.arch-sim-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.arch-burst-btn {
+  border: 1px solid var(--arch-vermilion);
+  background: transparent;
+  color: var(--arch-vermilion);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.arch-burst-btn[hidden] {
+  display: none;
+}
+
+.arch-burst-btn:hover {
+  background: var(--arch-vermilion);
+  color: #080b10;
+}
+
+.arch-mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--arch-hair-strong);
+  background: #06090e;
+}
+
+.arch-mode-btn {
+  border: 0;
+  background: transparent;
+  color: var(--arch-slate);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.arch-mode-btn.is-chaos.is-active {
+  background: var(--arch-vermilion);
+  color: #080b10;
+}
+
+.arch-mode-btn.is-arch.is-active {
+  background: var(--arch-cyan);
+  color: #080b10;
+}
+
+.arch-sim-grid {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.arch-doctrine-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.arch-doc-btn {
+  text-align: left;
+  border: 1px solid var(--arch-hair);
+  border-left: 3px solid transparent;
+  background: #0a0e16;
+  color: var(--arch-slate);
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease, transform 180ms ease;
+}
+
+.arch-doc-btn:hover {
+  color: var(--arch-bone);
+  border-color: var(--arch-hair-strong);
+  transform: translateX(3px);
+}
+
+.arch-doc-btn.is-active {
+  border-color: var(--arch-hair-strong);
+  border-left-color: var(--arch-vermilion);
+  background: #101724;
+  color: var(--arch-bone);
+}
+
+.arch-doc-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--arch-cyan);
+}
+
+.arch-doc-btn strong {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.arch-verdict-box {
+  margin-top: auto;
+  border: 1px solid var(--arch-hair);
+  border-left: 3px solid var(--arch-cyan);
+  background: #06090e;
+  padding: 12px 14px;
+}
+
+.arch-verdict-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--arch-cyan);
+  margin-bottom: 4px;
+}
+
+.arch-verdict-box p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--arch-bone);
+}
+
+.arch-sim-stage {
+  position: relative;
+  border: 1px solid var(--arch-hair-strong);
+  background: #06090e;
+  display: flex;
+  flex-direction: column;
+}
+
+.arch-sim-stage canvas {
+  width: 100%;
+  height: 300px;
+  display: block;
+  cursor: pointer;
+}
+
+.arch-sim-hint {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--arch-slate);
+  pointer-events: none;
+}
+
+.arch-sim-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--arch-hair);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+#archSimStatusBadge[data-mode='chaos'] { color: var(--arch-vermilion); font-weight: 800; }
+#archSimStatusBadge[data-mode='arch'] { color: var(--arch-cyan); font-weight: 800; }
+#archSimCaption { color: var(--arch-slate); }
+
+.arch-sim-stage > canvas {
+  width: 100%;
+  height: 300px;
+  display: block;
+}
+
+/* ---------- Band 03: Hairline Co-op Index with Sliding Rail ---------- */
+.arch-coop-list {
+  position: relative;
+  border-top: 1px solid var(--arch-hair);
+}
+
+.arch-coop-rail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  background: var(--arch-vermilion);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), height 240ms ease, opacity 160ms ease;
+}
+
+.arch-coop-row {
+  display: grid;
+  grid-template-columns: 140px 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 12px;
+  border-bottom: 1px solid var(--arch-hair);
+  transition: background-color 180ms ease;
+}
+
+.arch-coop-row:hover {
+  background: rgba(255, 77, 46, 0.04);
+}
+
+.arch-coop-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--arch-cyan);
+}
+
+.arch-coop-main h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--arch-bone);
+}
+
+.arch-coop-main p {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #cbd5e1;
+}
+
+.arch-coop-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--arch-slate);
+}
+
+.arch-coop-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.arch-coop-action a,
+.arch-coop-action span {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.arch-coop-action a {
+  color: var(--arch-vermilion);
+  border-bottom: 1px solid var(--arch-vermilion);
+}
+
+.arch-coop-action a:hover {
+  color: var(--arch-cyan);
+  border-color: var(--arch-cyan);
+}
+
+/* ---------- Colophon ---------- */
+.arch-colophon {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 18px 8px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--arch-slate);
+}
+
+.arch-colophon a {
+  color: var(--arch-vermilion);
+  font-weight: 800;
+}
+
+/* Responsive */
+@media (max-width: 920px) {
+  .arch-band-hero,
+  .arch-sim-grid,
+  .arch-coop-row {
+    grid-template-columns: 1fr;
+  }
+
+  .arch-lattice-stage {
+    height: 300px;
+  }
+}
+
+@media (max-width: 600px) {
+  .arch-horizon-bar { padding: 10px 14px; }
+  .arch-coord-sub,
+  .arch-sim-hint { display: none; }
+  .arch-monograph { width: calc(100% - 20px); }
+  .arch-band { padding: 24px 14px; }
+  .arch-coop-action { justify-content: flex-start; }
+  .arch-colophon { width: calc(100% - 20px); flex-direction: column; align-items: flex-start; }
+}

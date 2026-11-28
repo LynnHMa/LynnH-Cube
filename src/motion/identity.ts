@@ -7,6 +7,7 @@ export type UnlockableIdentity = 'NurlMe' | 'CunMin18';
 
 export interface IdentityMeta {
   id: IdentityId;
+  tabTitle: string;
   avatar: string;
   portalHref?: string;
   portalLabel?: string;
@@ -15,23 +16,27 @@ export interface IdentityMeta {
 export const IDENTITY_META: Record<IdentityId, IdentityMeta> = {
   LynnHMa: {
     id: 'LynnHMa',
+    tabTitle: 'LynnH_Ma',
     avatar: withBase('/avatars/lynnhma.png'),
   },
   LynnH: {
     id: 'LynnH',
+    tabTitle: 'LynnH',
     avatar: withBase('/avatars/lynnhma.png'),
   },
   NurlMe: {
     id: 'NurlMe',
+    tabTitle: 'NurlMe',
     avatar: withBase('/avatars/nurlme.png'),
     portalHref: withBase('/nurlme'),
     portalLabel: 'NurlMe 归档页 →',
   },
   CunMin18: {
     id: 'CunMin18',
+    tabTitle: 'CunMin18',
     avatar: withBase('/avatars/cunmin18.png'),
     portalHref: withBase('/cunmin18'),
-    portalLabel: '村民拾八 MC 站 →',
+    portalLabel: '村民拾八 个人站 →',
   },
 };
 

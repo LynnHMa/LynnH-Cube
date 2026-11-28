@@ -474,6 +474,23 @@ body[data-page='blog'] {
   color: #1c5385;
 }
 
+.prose img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 440px;
+  height: auto;
+  object-fit: contain;
+  margin: var(--rule-step) auto;
+  border: 2px solid #141c2b;
+  box-shadow: 4px 4px 0 #141c2b;
+}
+
+body[data-blog-persona='nurlme'] .prose img {
+  border-color: #2563eb;
+  box-shadow: 4px 4px 0 #1d4ed8;
+}
+
 .code-block {
   margin: var(--rule-step) 0;
   border: 2px solid #141c2b;
@@ -747,7 +764,7 @@ body[data-blog-persona='nurlme'] .index-tab.is-active {
 
 body[data-blog-persona='nurlme'] .notebook-sheet.blog-sheet {
   background-color: #09152b;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cline x1='0' y1='31.5' x2='32' y2='31.5' stroke='%23132952' stroke-width='1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M0 15.5H16M15.5 0V16' fill='none' stroke='%23132952' stroke-width='1'/%3E%3C/svg%3E");
   border-color: #2563eb;
   box-shadow: 8px 8px 0 #143678;
 }
@@ -822,15 +839,33 @@ body[data-blog-persona='nurlme'] .hljs-string { color: #93c5fd; }
 
 /* CunMin18: Minecraft Chest-Framed Book & Quill Parchment Journal */
 body[data-blog-persona='cunmin18'] {
+  --ink: #1b1712;
+  --ink-sub: #3b2f1f;
+  --ink-muted: #4f402c;
   background-color: #84bdf2;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%2384BDF2'/%3E%3Crect x='6' y='12' width='22' height='6' fill='%23FFFFFF' fill-opacity='0.34'/%3E%3Crect x='38' y='38' width='16' height='6' fill='%23FFFFFF' fill-opacity='0.26'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%2384BDF2'/%3E%3Crect x='6' y='12' width='22' height='6' fill='%23FFFFFF' fill-opacity='0.20'/%3E%3Crect x='38' y='38' width='16' height='6' fill='%23FFFFFF' fill-opacity='0.14'/%3E%3C/svg%3E");
   background-size: 64px 64px;
   font-family: var(--font-mono), var(--font-sans);
 }
 
+body[data-blog-persona='cunmin18'] .blog-kicker,
+body[data-blog-persona='cunmin18'] .kiss-header .kiss-nav-link,
+body[data-blog-persona='cunmin18'] .kiss-footer,
+body[data-blog-persona='cunmin18'] .toc-list a {
+  color: #162436;
+}
+
+body[data-blog-persona='cunmin18'] .blog-kicker-slash .is-blue {
+  background: #2f8f3e;
+}
+
+body[data-blog-persona='cunmin18'] .blog-kicker-slash .is-red {
+  background: #d9534f;
+}
+
 body[data-blog-persona='cunmin18'] .notebook-sheet.blog-sheet {
   background-color: #f6edd5;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cline x1='0' y1='31.5' x2='32' y2='31.5' stroke='%23DFCFA8' stroke-width='1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M0 15.5H16M15.5 0V16' fill='none' stroke='%23EAE0C6' stroke-width='1'/%3E%3C/svg%3E");
   border: 3px solid #1b1b1b;
   border-radius: 0;
   box-shadow: inset 3px 3px 0 #fff9e8, inset -3px -3px 0 #c9b583, 8px 8px 0 #1b1b1b;

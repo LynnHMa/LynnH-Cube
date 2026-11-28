@@ -1,9 +1,11 @@
 import { getAllPosts } from '../content/loader';
-import { PERSONA_PROFILES, SOCIAL_LINKS } from '../data/site';
+import { PERSONA_PROFILES, type SocialLink } from '../data/site';
 import {
   animateFootnoteSwap,
   animateHeightTransition,
+  appendRichInline,
   isMotionAllowed,
+  renderRichParagraphs,
   SILKY_EASE,
 } from '../motion/engine';
 import {
@@ -42,7 +44,17 @@ export function mountHomeView(container: HTMLElement): () => void {
   const recentPosts = getAllPosts().slice(0, 3);
   let activeProfile = PERSONA_PROFILES[getCurrentIdentity()];
   let activeTechName = activeProfile.techItems[0]?.name ?? '';
-  let openedQaIndex: number | null = 0;
+  let currentClicks = getIdentityClicks();
+  const openedQaByIdentity = new Map<IdentityId, Set<number>>();
+
+  function getOpenedQaSet(profile: (typeof PERSONA_PROFILES)[IdentityId]): Set<number> {
+    let set = openedQaByIdentity.get(profile.id);
+    if (!set) {
+      set = profile.qa.length > 0 ? new Set([0]) : new Set();
+      openedQaByIdentity.set(profile.id, set);
+    }
+    return set;
+  }
 
   container.innerHTML = `
     <div class="home" id="homeRoot">
@@ -51,21 +63,18 @@ export function mountHomeView(container: HTMLElement): () => void {
           <button type="button" class="hero-wordmark-btn" id="heroWordmarkBtn"></button>
 
           <div class="hero-meta-row">
-            <span class="click-counter is-hero" id="heroClickCounter" title="名字点击计数器">×0</span>
+            <span class="click-counter is-hero" id="heroClickCounter" title="计数器">×0</span>
             <span class="unlock-toast" id="heroUnlockToast" aria-live="polite"></span>
             <div class="persona-badges" id="personaBadges"></div>
           </div>
 
           <p class="hero-lead" id="heroLead"></p>
-          <div class="hero-bio" id="heroBio"></div>
+          <div class="hero-bio rich-text" id="heroBio"></div>
 
           <div class="hero-links">
             <a class="hbtn is-primary" href="${withBase('/me/blog/')}" data-link>${ICONS.blog}<span>BLOG</span></a>
             <a class="hbtn is-ghost" href="${withBase('/me/experiments')}" data-link>${ICONS.lab}<span>EXPERIMENTS</span></a>
-            ${SOCIAL_LINKS.map((link) => {
-              const icon = link.label.toLowerCase() === 'github' ? ICONS.github : ICONS.bilibili;
-              return `<a class="hbtn is-social" href="${link.href}" target="_blank" rel="noopener noreferrer">${icon}<span>${link.label}</span></a>`;
-            }).join('')}
+            <span class="hero-social-links" id="heroSocialLinks"></span>
           </div>
         </div>
 
@@ -74,7 +83,7 @@ export function mountHomeView(container: HTMLElement): () => void {
             <i class="art-s s1"></i><i class="art-s s2"></i><i class="art-s s3"></i><i class="art-s s4"></i><i class="art-s s5"></i>
             <b class="art-plus p1" aria-hidden="true">+</b><b class="art-plus p2" aria-hidden="true">+</b>
 
-            <button type="button" class="art-avatar" id="heroAvatarBtn" aria-label="切换身份">
+            <button type="button" class="art-avatar" id="heroAvatarBtn" aria-label="？？？">
               <img src="${withBase('/avatars/lynnhma.png')}" alt="" id="heroAvatarImg" width="170" height="170" />
             </button>
 
@@ -94,19 +103,19 @@ export function mountHomeView(container: HTMLElement): () => void {
 
       <div class="bento">
         <section class="tile t-qa" data-reveal>
-          <header class="tile-head"><span class="tile-no">01</span><h2 id="qaSectionTitle">关于这边</h2></header>
+          <header class="tile-head"><span class="tile-no">01</span><h2 id="qaSectionTitle">ABOUT</h2></header>
           <div class="qa-list" id="qaList"></div>
         </section>
 
         <section class="tile t-tools" data-reveal>
-          <header class="tile-head"><span class="tile-no">02</span><h2 id="techSectionTitle">常用工具与语言</h2></header>
+          <header class="tile-head"><span class="tile-no">02</span><h2 id="techSectionTitle">ATTEMPT</h2></header>
           <div class="chip-cloud" id="techChipCloud"></div>
           <div class="tech-footnote" id="techFootnote" aria-live="polite"></div>
         </section>
 
         <section class="tile t-notes" data-reveal>
           <header class="tile-head">
-            <span class="tile-no">03</span><h2>最近笔记</h2>
+            <span class="tile-no">03</span><h2>BLOG</h2>
             <a class="text-link tile-more" href="${withBase('/me/blog/')}" data-link>全部 →</a>
           </header>
           <div class="mini-post-list">
@@ -129,7 +138,7 @@ export function mountHomeView(container: HTMLElement): () => void {
           <header class="tile-head"><span class="tile-no">04</span><span class="unlock-ratio" id="homeUnlockRatio">1 / 3</span></header>
           <h2 class="lab-big">EXPERIMENTS</h2>
           <div class="unlock-pills" id="homeUnlockPills"></div>
-          <span class="lab-go">进入档案室 →</span>
+          <span class="lab-go">档案室 →</span>
         </a>
       </div>
     </div>
@@ -145,6 +154,7 @@ export function mountHomeView(container: HTMLElement): () => void {
   const badgesEl = container.querySelector<HTMLElement>('#personaBadges');
   const leadEl = container.querySelector<HTMLElement>('#heroLead');
   const bioEl = container.querySelector<HTMLElement>('#heroBio');
+  const heroSocialEl = container.querySelector<HTMLElement>('#heroSocialLinks');
   const portalMount = container.querySelector<HTMLElement>('#identityPortalMount');
   const codeTitleEl = container.querySelector<HTMLElement>('#personaCodeTitle');
   const codeBodyEl = container.querySelector<HTMLElement>('#personaCodeBody');
@@ -176,26 +186,36 @@ export function mountHomeView(container: HTMLElement): () => void {
 
   function renderQaList(profile: (typeof PERSONA_PROFILES)[IdentityId]): void {
     if (!qaListEl) return;
-    if (openedQaIndex !== null && openedQaIndex >= profile.qa.length) {
-      openedQaIndex = 0;
-    }
+    const openSet = getOpenedQaSet(profile);
 
     qaListEl.innerHTML = profile.qa
       .map((item, idx) => {
-        const isOpen = openedQaIndex === idx;
+        const isOpen = openSet.has(idx);
         return `
           <div class="qa-item${isOpen ? ' is-open' : ''}" data-qa-idx="${idx}">
             <button type="button" class="qa-trigger" aria-expanded="${isOpen ? 'true' : 'false'}">
-              <span class="qa-q">${escapeHtml(item.q)}</span>
+              <span class="qa-q rich-text"></span>
               <span class="qa-plus" aria-hidden="true">${isOpen ? '−' : '+'}</span>
             </button>
-            <div class="qa-panel" ${isOpen ? '' : 'hidden'}>
-              <p>${escapeHtml(item.a)}</p>
-            </div>
+            <div class="qa-panel rich-text" ${isOpen ? '' : 'hidden'}></div>
           </div>
         `;
       })
       .join('');
+
+    const opts = { clicks: currentClicks };
+    qaListEl.querySelectorAll<HTMLElement>('.qa-q').forEach((qEl, idx) => {
+      const qaItem = profile.qa[idx];
+      if (qaItem) appendRichInline(qEl, qaItem.q, opts);
+    });
+    qaListEl.querySelectorAll<HTMLElement>('.qa-panel').forEach((panelEl, idx) => {
+      const qaItem = profile.qa[idx];
+      if (qaItem) renderRichParagraphs(panelEl, qaItem.a, opts);
+    });
+  }
+
+  function formatTechLabel(item: { name: string; task?: string }): string {
+    return item.task ? `[${item.task}] ${item.name}` : item.name;
   }
 
   function renderTechStack(profile: (typeof PERSONA_PROFILES)[IdentityId]): void {
@@ -205,29 +225,50 @@ export function mountHomeView(container: HTMLElement): () => void {
       activeTechName = items[0]?.name ?? '';
     }
 
-    techCloudEl.innerHTML = items
-      .map(
-        (item) => `
+    const renderChip = (item: (typeof items)[number]) => `
         <button
           type="button"
           class="tech-chip${item.name === activeTechName ? ' is-selected' : ''}"
           data-tone="${item.tone}"
           data-tech="${escapeHtml(item.name)}"
-        >${escapeHtml(item.name)}</button>`
-      )
-      .join('');
+        >${escapeHtml(item.name)}</button>`;
+
+    const hasGroups = items.some((t) => Boolean(t.group));
+    techCloudEl.classList.toggle('is-grouped', hasGroups);
+
+    if (hasGroups) {
+      const grouped = new Map<string, typeof items>();
+      for (const item of items) {
+        const key = item.group ?? 'OTHER';
+        const bucket = grouped.get(key) ?? [];
+        bucket.push(item);
+        grouped.set(key, bucket);
+      }
+      techCloudEl.innerHTML = Array.from(grouped.entries())
+        .map(
+          ([group, groupItems]) => `
+        <div class="tech-group">
+          <span class="tech-group-label">${escapeHtml(group)}</span>
+          <div class="tech-group-chips">${groupItems.map(renderChip).join('')}</div>
+        </div>`
+        )
+        .join('');
+    } else {
+      techCloudEl.innerHTML = items.map(renderChip).join('');
+    }
 
     const selected = items.find((x) => x.name === activeTechName) ?? items[0];
     if (selected) {
-      techFootnoteEl.innerHTML = `<span class="tech-footnote-name">${escapeHtml(
-        selected.name
-      )}</span>— <span>${escapeHtml(selected.note)}</span>`;
+      animateFootnoteSwap(techFootnoteEl, formatTechLabel(selected), selected.note, true, {
+        clicks: currentClicks,
+      });
     }
   }
 
   function applyPersona(state?: IdentityState): void {
     const id = state?.current ?? getCurrentIdentity();
     const clicks = state?.clicks ?? getIdentityClicks();
+    currentClicks = clicks;
     const profile = PERSONA_PROFILES[id];
     activeProfile = profile;
 
@@ -265,14 +306,37 @@ export function mountHomeView(container: HTMLElement): () => void {
     }
 
     if (badgesEl) {
-      badgesEl.innerHTML = profile.badges
-        .map((b) => `<span class="persona-badge" data-tone="${b.tone}">${escapeHtml(b.text)}</span>`)
-        .join('');
+      badgesEl.innerHTML = '';
+      for (const b of profile.badges) {
+        const badgeEl = document.createElement('span');
+        badgeEl.className = 'persona-badge rich-text';
+        badgeEl.dataset.tone = b.tone;
+        appendRichInline(badgeEl, b.text, { clicks });
+        badgesEl.append(badgeEl);
+      }
     }
 
-    if (leadEl) leadEl.textContent = profile.tagline;
-    if (bioEl) {
-      bioEl.innerHTML = profile.bio.map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+    if (leadEl) {
+      leadEl.innerHTML = '';
+      leadEl.classList.add('rich-text');
+      appendRichInline(leadEl, profile.tagline, { clicks });
+    }
+    renderRichParagraphs(bioEl, profile.bio, { clicks });
+
+    if (heroSocialEl) {
+      heroSocialEl.innerHTML = profile.socialLinks
+        .map((link: SocialLink) => {
+          const iconKey =
+            link.icon ??
+            (link.label.toLowerCase() === 'github'
+              ? 'github'
+              : link.label.toLowerCase() === 'bilibili'
+                ? 'bilibili'
+                : 'portal');
+          const icon = iconKey === 'github' ? ICONS.github : iconKey === 'bilibili' ? ICONS.bilibili : ICONS.portal;
+          return `<a class="hbtn is-social" href="${escapeHtml(link.href)}" target="_blank" rel="noopener noreferrer">${icon}<span>${escapeHtml(link.label)}</span></a>`;
+        })
+        .join('');
     }
 
     if (codeTitleEl) codeTitleEl.textContent = `{ ${profile.codeTitle} }`;
@@ -284,8 +348,8 @@ export function mountHomeView(container: HTMLElement): () => void {
       if (profile.portalHref && profile.portalLabel) {
         const sub =
           id === 'NurlMe'
-            ? '保留 2024–2025 原始 Dimension 模板、事迹 PART 1–5、下载与提交归档'
-            : '绿袍村民独立方块官网：交易柜台、快捷栏彩蛋与服务器存档';
+            ? '我过去的个人网站'
+            : '拾八的个人网站';
         portalMount.innerHTML = `
           <a class="identity-portal-banner" href="${withBase(profile.portalHref)}" data-link>
             <span class="ipb-left">
@@ -338,12 +402,21 @@ export function mountHomeView(container: HTMLElement): () => void {
     const itemEl = trigger.closest<HTMLElement>('.qa-item');
     if (!itemEl) return;
     const idx = Number(itemEl.dataset.qaIdx ?? 0);
+    const openSet = getOpenedQaSet(activeProfile);
+    const nextOpen = !openSet.has(idx);
 
     animateHeightTransition(
       qaListEl,
       () => {
-        openedQaIndex = openedQaIndex === idx ? null : idx;
-        renderQaList(activeProfile);
+        if (nextOpen) openSet.add(idx);
+        else openSet.delete(idx);
+
+        itemEl.classList.toggle('is-open', nextOpen);
+        trigger.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        const plusEl = trigger.querySelector<HTMLElement>('.qa-plus');
+        if (plusEl) plusEl.textContent = nextOpen ? '−' : '+';
+        const panelEl = itemEl.querySelector<HTMLElement>('.qa-panel');
+        if (panelEl) panelEl.hidden = !nextOpen;
       },
       300
     );
@@ -358,7 +431,14 @@ export function mountHomeView(container: HTMLElement): () => void {
     techCloudEl
       .querySelectorAll<HTMLButtonElement>('.tech-chip')
       .forEach((c) => c.classList.toggle('is-selected', c === btn));
-    animateFootnoteSwap(techFootnoteEl, found.name, found.note);
+    animateHeightTransition(
+      techFootnoteEl,
+      () =>
+        animateFootnoteSwap(techFootnoteEl, formatTechLabel(found), found.note, false, {
+          clicks: currentClicks,
+        }),
+      260
+    );
   };
 
   heroWordmarkBtn?.addEventListener('click', onIdentityTrigger);

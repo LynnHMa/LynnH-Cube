@@ -22,7 +22,7 @@ export function mountBlogListView(container: HTMLElement): () => void {
             <span class="blog-kicker-slash" aria-hidden="true"><i class="is-blue"></i><i class="is-red"></i></span>
             <span>NOTEBOOK // /ME/BLOG</span>
           </div>
-          <h1>博客笔记</h1>
+          <h1>BLOG</h1>
         </div>
 
         <div class="blog-masthead-right">
