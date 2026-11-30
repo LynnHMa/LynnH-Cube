@@ -44,6 +44,7 @@ export function mountHomeView(container: HTMLElement): () => void {
   const recentPosts = getAllPosts().slice(0, 3);
   let activeProfile = PERSONA_PROFILES[getCurrentIdentity()];
   let activeTechName = activeProfile.techItems[0]?.name ?? '';
+  let activeInventoryName = activeProfile.inventoryItems?.[0]?.name ?? '';
   let currentClicks = getIdentityClicks();
   const openedQaByIdentity = new Map<IdentityId, Set<number>>();
 
@@ -113,9 +114,19 @@ export function mountHomeView(container: HTMLElement): () => void {
           <div class="tech-footnote" id="techFootnote" aria-live="polite"></div>
         </section>
 
+        <section class="tile t-inventory" id="inventoryTile" data-reveal hidden>
+          <header class="tile-head">
+            <span class="tile-no">03</span>
+            <h2 id="inventorySectionTitle">INVENTORY</h2>
+            <span class="tile-more inventory-count" id="inventoryCount"></span>
+          </header>
+          <div class="chip-cloud" id="inventoryChipCloud"></div>
+          <div class="tech-footnote" id="inventoryFootnote" aria-live="polite"></div>
+        </section>
+
         <section class="tile t-notes" data-reveal>
           <header class="tile-head">
-            <span class="tile-no">03</span><h2>BLOG</h2>
+            <span class="tile-no" id="notesTileNo">03</span><h2>BLOG</h2>
             <a class="text-link tile-more" href="${withBase('/me/blog/')}" data-link>全部 →</a>
           </header>
           <div class="mini-post-list">
@@ -135,7 +146,7 @@ export function mountHomeView(container: HTMLElement): () => void {
         </section>
 
         <a class="tile t-lab" href="${withBase('/me/experiments')}" data-link data-reveal>
-          <header class="tile-head"><span class="tile-no">04</span><span class="unlock-ratio" id="homeUnlockRatio">1 / 3</span></header>
+          <header class="tile-head"><span class="tile-no" id="labTileNo">04</span><span class="unlock-ratio" id="homeUnlockRatio">1 / 3</span></header>
           <h2 class="lab-big">EXPERIMENTS</h2>
           <div class="unlock-pills" id="homeUnlockPills"></div>
           <span class="lab-go">档案室 →</span>
@@ -163,6 +174,13 @@ export function mountHomeView(container: HTMLElement): () => void {
   const techTitleEl = container.querySelector<HTMLElement>('#techSectionTitle');
   const techCloudEl = container.querySelector<HTMLElement>('#techChipCloud');
   const techFootnoteEl = container.querySelector<HTMLElement>('#techFootnote');
+  const inventoryTileEl = container.querySelector<HTMLElement>('#inventoryTile');
+  const inventoryTitleEl = container.querySelector<HTMLElement>('#inventorySectionTitle');
+  const inventoryCountEl = container.querySelector<HTMLElement>('#inventoryCount');
+  const inventoryCloudEl = container.querySelector<HTMLElement>('#inventoryChipCloud');
+  const inventoryFootnoteEl = container.querySelector<HTMLElement>('#inventoryFootnote');
+  const notesTileNoEl = container.querySelector<HTMLElement>('#notesTileNo');
+  const labTileNoEl = container.querySelector<HTMLElement>('#labTileNo');
   const unlockRatioEl = container.querySelector<HTMLElement>('#homeUnlockRatio');
   const unlockPillsEl = container.querySelector<HTMLElement>('#homeUnlockPills');
 
@@ -218,23 +236,26 @@ export function mountHomeView(container: HTMLElement): () => void {
     return item.task ? `[${item.task}] ${item.name}` : item.name;
   }
 
-  function renderTechStack(profile: (typeof PERSONA_PROFILES)[IdentityId]): void {
-    if (!techCloudEl || !techFootnoteEl) return;
-    const items = profile.techItems;
-    if (!items.some((t) => t.name === activeTechName)) {
-      activeTechName = items[0]?.name ?? '';
-    }
+  function renderChipPanel(
+    cloudEl: HTMLElement | null,
+    footnoteEl: HTMLElement | null,
+    items: (typeof PERSONA_PROFILES)[IdentityId]['techItems'],
+    activeName: string,
+    attrName: 'tech' | 'inventory'
+  ): string {
+    if (!cloudEl || !footnoteEl) return activeName;
+    const resolvedName = items.some((t) => t.name === activeName) ? activeName : (items[0]?.name ?? '');
 
     const renderChip = (item: (typeof items)[number]) => `
         <button
           type="button"
-          class="tech-chip${item.name === activeTechName ? ' is-selected' : ''}"
+          class="tech-chip${item.name === resolvedName ? ' is-selected' : ''}"
           data-tone="${item.tone}"
-          data-tech="${escapeHtml(item.name)}"
+          data-${attrName}="${escapeHtml(item.name)}"
         >${escapeHtml(item.name)}</button>`;
 
     const hasGroups = items.some((t) => Boolean(t.group));
-    techCloudEl.classList.toggle('is-grouped', hasGroups);
+    cloudEl.classList.toggle('is-grouped', hasGroups);
 
     if (hasGroups) {
       const grouped = new Map<string, typeof items>();
@@ -244,7 +265,7 @@ export function mountHomeView(container: HTMLElement): () => void {
         bucket.push(item);
         grouped.set(key, bucket);
       }
-      techCloudEl.innerHTML = Array.from(grouped.entries())
+      cloudEl.innerHTML = Array.from(grouped.entries())
         .map(
           ([group, groupItems]) => `
         <div class="tech-group">
@@ -254,15 +275,45 @@ export function mountHomeView(container: HTMLElement): () => void {
         )
         .join('');
     } else {
-      techCloudEl.innerHTML = items.map(renderChip).join('');
+      cloudEl.innerHTML = items.map(renderChip).join('');
     }
 
-    const selected = items.find((x) => x.name === activeTechName) ?? items[0];
+    const selected = items.find((x) => x.name === resolvedName) ?? items[0];
     if (selected) {
-      animateFootnoteSwap(techFootnoteEl, formatTechLabel(selected), selected.note, true, {
+      animateFootnoteSwap(footnoteEl, formatTechLabel(selected), selected.note, true, {
         clicks: currentClicks,
       });
     }
+    return resolvedName;
+  }
+
+  function renderTechStack(profile: (typeof PERSONA_PROFILES)[IdentityId]): void {
+    activeTechName = renderChipPanel(
+      techCloudEl,
+      techFootnoteEl,
+      profile.techItems,
+      activeTechName,
+      'tech'
+    );
+  }
+
+  function renderInventory(profile: (typeof PERSONA_PROFILES)[IdentityId]): void {
+    const items = profile.inventoryItems ?? [];
+    const hasInventory = items.length > 0;
+    if (inventoryTileEl) inventoryTileEl.hidden = !hasInventory;
+    if (notesTileNoEl) notesTileNoEl.textContent = hasInventory ? '04' : '03';
+    if (labTileNoEl) labTileNoEl.textContent = hasInventory ? '05' : '04';
+    if (!hasInventory) return;
+
+    if (inventoryTitleEl) inventoryTitleEl.textContent = profile.inventoryTitle ?? 'INVENTORY';
+    if (inventoryCountEl) inventoryCountEl.textContent = `${items.length} ITEMS`;
+    activeInventoryName = renderChipPanel(
+      inventoryCloudEl,
+      inventoryFootnoteEl,
+      items,
+      activeInventoryName,
+      'inventory'
+    );
   }
 
   function applyPersona(state?: IdentityState): void {
@@ -368,6 +419,7 @@ export function mountHomeView(container: HTMLElement): () => void {
 
     renderQaList(profile);
     renderTechStack(profile);
+    renderInventory(profile);
     renderUnlockSummary();
 
     if (state && isMotionAllowed()) {
@@ -441,12 +493,32 @@ export function mountHomeView(container: HTMLElement): () => void {
     );
   };
 
+  const onInventoryChipClick = (e: Event) => {
+    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('.tech-chip');
+    if (!btn || !inventoryCloudEl || !inventoryFootnoteEl) return;
+    const found = activeProfile.inventoryItems?.find((x) => x.name === btn.dataset.inventory);
+    if (!found) return;
+    activeInventoryName = found.name;
+    inventoryCloudEl
+      .querySelectorAll<HTMLButtonElement>('.tech-chip')
+      .forEach((c) => c.classList.toggle('is-selected', c === btn));
+    animateHeightTransition(
+      inventoryFootnoteEl,
+      () =>
+        animateFootnoteSwap(inventoryFootnoteEl, formatTechLabel(found), found.note, false, {
+          clicks: currentClicks,
+        }),
+      260
+    );
+  };
+
   heroWordmarkBtn?.addEventListener('click', onIdentityTrigger);
   heroAvatarBtn?.addEventListener('click', onIdentityTrigger);
   heroWordmarkBtn?.addEventListener('pointerup', onPointerBlur);
   heroAvatarBtn?.addEventListener('pointerup', onPointerBlur);
   qaListEl?.addEventListener('click', onQaClick);
   techCloudEl?.addEventListener('click', onChipClick);
+  inventoryCloudEl?.addEventListener('click', onInventoryChipClick);
 
   applyPersona();
   const offIdentity = subscribeIdentity((s) => applyPersona(s));
@@ -461,5 +533,6 @@ export function mountHomeView(container: HTMLElement): () => void {
     heroAvatarBtn?.removeEventListener('pointerup', onPointerBlur);
     qaListEl?.removeEventListener('click', onQaClick);
     techCloudEl?.removeEventListener('click', onChipClick);
+    inventoryCloudEl?.removeEventListener('click', onInventoryChipClick);
   };
 }

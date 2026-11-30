@@ -33,6 +33,8 @@ export interface PersonaProfile {
   qa: QaItem[];
   techTitle: string;
   techItems: TechItem[];
+  inventoryTitle?: string;
+  inventoryItems?: TechItem[];
   portalHref?: string;
   portalLabel?: string;
 }
@@ -256,6 +258,106 @@ export const LYNNH_TECH_STACK: TechItem[] = [
   },
 ];
 
+export const LYNNHMA_INVENTORY: TechItem[] = [
+  {
+    name: 'MidasBrick',
+    tone: 'red',
+    group: 'DESKTOP',
+    task: 'RTX 3050-4G 游戏本',
+    note: [
+      '现役主力电脑，外接屏幕常年焊死在桌上当固定主机。',
+      '- [命名由来] 机身笨重，高二的时候在电脑城被坑了 **7000+** 买下这台 4G 显存游戏本——跟 Hypixel Skyblock 里暗拍天价溢价的 `Midas Sword` 一样性价比拉胯，干脆叫**迈达斯之砖**。',
+      '- 等哪天我有钱了，打算换台更高端的主力机，让这台当备用机。',
+    ],
+  },
+  {
+    name: 'EarthCube',
+    tone: 'blue',
+    group: 'DESKTOP',
+    task: 'HKC G27H2Max · 27"',
+    note: '27 寸外接主显示屏，`MidasBrick` 的常驻输出窗口——这玩意比较大，就只能堆宿舍桌子上了。',
+  },
+  {
+    name: 'FocalorsHeart',
+    tone: 'blue',
+    group: 'DESKTOP',
+    task: 'Logitech G502 HERO',
+    note: [
+      '**芙卡洛斯之心**——贴了蓝白黑线漫画描边皮肤的“习武重鼠”。',
+      '- [入手原因] 当时买这玩意纯粹是为了玩《原神》那维莱特（龙王）开转。',
+    ],
+  },
+  {
+    name: 'DiceOfTruth',
+    tone: 'blue',
+    group: 'DESKTOP',
+    task: 'Colorful CN600 Pro(PCIE3.0)高速版 1TB',
+    note: [
+      '**真理之骰**——`MidasBrick` 的主力固态硬盘，存放系统和常用软件。',
+      '2025年底`439`入手的，还好入手的早，当时固态硬盘没有这么贵。1TB够我存储很多资料了，主要用来备份电脑文件+||学习资料||。',
+    ],
+  },
+  {
+    name: 'ObsidianRose',
+    tone: 'red',
+    group: 'PORTABLE',
+    task: 'Xiaomi Pad 9 Pro',
+    note: '卖掉 CS2 的 `Lava Rose`（熔岩玫瑰）和 `Frost Rose`（寒霜玫瑰）钱买来的平板——熔岩遇水合成**黑曜石**，名字就是这么来的。上课远控宿舍的`MidasBrick`、看番打游戏，上课也可以不带纸和笔了（虽然我也没有）。',
+  },
+  {
+    name: 'LividDagger',
+    tone: 'red',
+    group: 'PORTABLE',
+    task: 'Redmi Turbo 3',
+    note: '高考完换的主力手机。塑料感十足、便宜又极其轻便——就像 Hypixel Skyblock 里 Shadow Assassin 必备的 `Livid Dagger`（轻便、高攻速、背刺伤害翻倍）。',
+  },
+  {
+    name: 'CropperDagger',
+    tone: 'neutral',
+    group: 'PORTABLE',
+    task: 'Redmi K30',
+      note: '现役备用机。从家人那捡漏的老包浆机，以前坏过一次花高价抢救回来备份数据，原本打算随时报废丢掉，结果被我拿来当主力机一直撑到高考完才换 `LividDagger`。外表的包浆+黄褐色的外壳，使其像一把久经沙场的铜制匕首，那就叫`CropperDagger`吧！',
+  },
+  {
+    name: 'VitalRing',
+    tone: 'blue',
+    group: 'PORTABLE',
+    task: '小米手环 9',
+    note: '日常贴身挂件：早上把我从 7–8 小时深睡里震醒、消息提醒、出门抬手快捷付款，顺便全天盯着心率和睡眠健康。',
+  },
+  {
+    name: 'SkyEcho',
+    tone: 'red',
+    group: 'AUDIO',
+    task: 'OPPO Enco Free4',
+    note: '现役主力无线耳机，原价 300 多叠券 **250 块** 拿下！续航和音质越级吊打高价耳机，==听歌仿佛身处高端电影院==。',
+  },
+  {
+    name: 'CloudEcho',
+    tone: 'blue',
+    group: 'AUDIO',
+    task: 'Disney CE-853',
+    note: '家人送的无线老将——从高一一直用到现在，质量硬得离谱，只是如今年纪大了续航不太行。',
+  },
+  {
+    name: 'RainbowLine',
+    tone: 'neutral',
+    group: 'AUDIO',
+    task: '3.5mm 未知牌子 有线耳机',
+    note: '家人送的神秘有线小白线，据说是苹果耳机，不过插头黑环+圆柱分线器，大概率是平替款。听歌比 `SkyEcho` 差远了，但插在 `EarthCube` 上打 CS2 听脚步 **0 延迟**，体验比无线猛得多。',
+  },
+  {
+    name: 'FoolsGold',
+    tone: 'neutral',
+    group: 'AUDIO',
+    task: 'NANK OE MIX',
+    note: [
+      '**愚人金**——以前尝试 `自媒体` 时接商单换来的（对方号称价值 500–600，一堆 同分区 UP 主也接了同款广 LOL）。',
+      '- 轻便是唯一优点，塑料感重、音质一般，妥妥奸商货；用了不到一年耳机盒充电就坏了，直接废掉一只。',
+    ],
+  },
+];
+
 export const PERSONA_PROFILES: Record<IdentityId, PersonaProfile> = {
   LynnHMa: {
     id: 'LynnHMa',
@@ -295,6 +397,8 @@ export const PERSONA_PROFILES: Record<IdentityId, PersonaProfile> = {
     ],
     techTitle: 'ATTEMPT',
     techItems: TECH_ITEMS,
+    inventoryTitle: 'INVENTORY',
+    inventoryItems: LYNNHMA_INVENTORY,
   },
 
   LynnH: {

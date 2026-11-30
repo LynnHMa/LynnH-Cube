@@ -630,6 +630,8 @@ body[data-me-persona='cunmin18'] .code-card-body {
 
 .t-qa { grid-column: span 7; }
 .t-tools { grid-column: span 5; background: var(--c2); color: var(--on-c2); }
+.t-inventory { grid-column: span 12; background: var(--sheet); color: var(--ink); }
+.t-inventory[hidden] { display: none; }
 .t-notes { grid-column: span 5; }
 .t-lab { grid-column: span 7; background: var(--edge); color: #ffffff; box-shadow: 7px 7px 0 var(--c1); cursor: pointer; }
 
@@ -1159,6 +1161,53 @@ body[data-me-persona='cunmin18'] .code-card-body {
   gap: 9px;
 }
 
+/* Inventory tile (LynnH_Ma) */
+.t-inventory .inventory-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.t-inventory .chip-cloud.is-grouped {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+
+.t-inventory .tech-group-label {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+.t-inventory .tech-chip[data-tone='blue'] {
+  background: var(--c2);
+  color: var(--on-c2);
+}
+
+.t-inventory .tech-chip[data-tone='neutral'] {
+  background: var(--paper-alt);
+  color: var(--ink);
+}
+
+.t-inventory .tech-chip.is-selected {
+  background: var(--edge);
+  color: #ffffff;
+}
+
+.t-inventory .tech-footnote {
+  border-top-color: var(--edge);
+}
+
+.t-inventory .tech-footnote-name {
+  color: var(--ink);
+}
+
+.t-inventory .tech-footnote-body {
+  color: var(--ink-sub);
+}
+
 .tech-footnote-body p {
   margin: 0;
   font-size: 13.5px;
@@ -1402,9 +1451,15 @@ body[data-me-persona='nurlme'] .t-lab {
 
   .t-qa,
   .t-tools,
+  .t-inventory,
   .t-notes,
   .t-lab {
     grid-column: auto;
+  }
+
+  .t-inventory .chip-cloud.is-grouped {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 
   .tile {
